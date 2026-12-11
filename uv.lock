@@ -65,6 +65,18 @@ wheels = [
 ]
 
 [[package]]
+name = "axelrod-fortran"
+version = "0.4.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "axelrod" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c6/2a/cf45fa273ee034896a2d6906f7dca9373c336c2076b2c696d9930045a85f/axelrod-fortran-0.4.8.tar.gz", hash = "sha256:d7f22fe8eaf8541e7e875f45dbf1b7ddd91e13180c340f56d2c62c8a0b471159", size = 14512, upload-time = "2020-08-20T14:16:09.007Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/a6/2d5942dca30ea4504069790280e83c8097530e5f41e7e674fb6f63e0760a/axelrod_fortran-0.4.8-py3-none-any.whl", hash = "sha256:f4575ab58fdc476a023bd882d6779a74757e3eb5a102ba8544a07fd0f5cab102", size = 9207, upload-time = "2020-08-20T14:16:07.273Z" },
+]
+
+[[package]]
 name = "boto3"
 version = "1.44.23"
 source = { registry = "https://pypi.org/simple" }
@@ -406,6 +418,7 @@ version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "axelrod" },
+    { name = "axelrod-fortran" },
     { name = "boto3", extra = ["crt"] },
 ]
 
@@ -417,6 +430,7 @@ dev = [
 [package.metadata]
 requires-dist = [
     { name = "axelrod", specifier = ">=4.14.0" },
+    { name = "axelrod-fortran", specifier = ">=0.4.8" },
     { name = "boto3", extras = ["crt"], specifier = ">=1.44.23" },
 ]
 
