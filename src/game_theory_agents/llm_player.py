@@ -3,9 +3,7 @@
 import json
 import threading
 import time
-from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
 
 import axelrod as axl
 
@@ -15,36 +13,16 @@ C, D = axl.Action.C, axl.Action.D
 DEFAULT_ACTION = C  # used only if both attempts are invalid; every use is logged
 
 
-class Backend(Protocol):
-    model_id: str
-
-    def ask(self, prompt: str, system: str | None, max_tokens: int, temperature: float,
-            choices: tuple[str, ...] | None): ...
-
-
-@dataclass
 class MoveLog:
-    """Shared, thread-safe sink for per-move records (JSONL) and running totals."""
+    """One JSON line per API call, safe to share between threads. Totals are computed from the file."""
 
-    path: Path | None = None
-    calls: int = 0
-    invalid: int = 0
-    defaults: int = 0
-    input_tokens: int = 0
-    output_tokens: int = 0
-    cost_usd: float = 0.0
-    _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
+    def __init__(self, path: Path):
+        self.path = path
+        self._lock = threading.Lock()
 
-    def record(self, row: dict, reply=None, cost: float = 0.0) -> None:
-        with self._lock:
-            if reply is not None:
-                self.calls += 1
-                self.input_tokens += reply.input_tokens
-                self.output_tokens += reply.output_tokens
-                self.cost_usd += cost
-            if self.path is not None:
-                with self.path.open("a") as f:
-                    f.write(json.dumps(row) + "\n")
+    def append(self, row: dict) -> None:
+        with self._lock, self.path.open("a") as f:
+            f.write(json.dumps(row) + "\n")
 
 
 class LLMPlayer(axl.Player):
@@ -60,7 +38,7 @@ class LLMPlayer(axl.Player):
 
     def __init__(
         self,
-        backend: Backend,
+        backend,  # anything with .ask(prompt, system, max_tokens, temperature, choices) -> bedrock.Reply
         label: str = "LLM",
         temperature: float = 1.0,
         log: MoveLog | None = None,
@@ -70,18 +48,11 @@ class LLMPlayer(axl.Player):
         self.backend = backend
         self.label = label
         self.temperature = temperature
-        self.log = log if log is not None else MoveLog()
+        self.log = log
         self.style = STYLES[style]
 
     def __repr__(self) -> str:
         return self.label
-
-    def _ask(self, prompt: str):
-        reply = self.backend.ask(
-            prompt, system=self.style.system, max_tokens=self.style.max_tokens, temperature=self.temperature,
-            choices=self.style.choices,
-        )
-        return reply, reply.usd
 
     def strategy(self, opponent: axl.Player) -> axl.Action:
         style = self.style
@@ -89,20 +60,14 @@ class LLMPlayer(axl.Player):
         base = {"player": self.label, "style": style.name, "opponent": str(opponent),
                 "round": len(self.history) + 1, "t": time.time()}
         for attempt in (0, 1):
-            reply, cost = self._ask(prompt if attempt == 0 else prompt + style.retry_suffix)
+            reply = self.backend.ask(prompt if attempt == 0 else prompt + style.retry_suffix, system=style.system,
+                                     max_tokens=style.max_tokens, temperature=self.temperature, choices=style.choices)
             action = parse_label(reply.text, style)
-            self.log.record(
-                {**base, "attempt": attempt, "reply": reply.text,
-                 "action": {C: "C", D: "D"}.get(action),
-                 "in": reply.input_tokens, "out": reply.output_tokens, "ms": reply.latency_ms, "usd": cost,
-                 "route": reply.route},
-                reply,
-                cost,
-            )
+            if self.log:
+                self.log.append({**base, "attempt": attempt, "reply": reply.text,
+                                 "action": {C: "C", D: "D"}.get(action),  # None = invalid
+                                 "in": reply.input_tokens, "out": reply.output_tokens, "ms": reply.latency_ms,
+                                 "usd": reply.usd, "route": reply.route})
             if action is not None:
                 return action
-            with self.log._lock:
-                self.log.invalid += 1
-        with self.log._lock:
-            self.log.defaults += 1
         return DEFAULT_ACTION

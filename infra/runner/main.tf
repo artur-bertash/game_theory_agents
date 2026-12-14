@@ -1,4 +1,4 @@
-# One small CPU server that runs the LLM pilots unattended, then terminates itself.
+# One small CPU server that runs the LLM tournament entry unattended, then terminates itself.
 terraform {
   required_providers {
     aws = { source = "hashicorp/aws" }
@@ -10,6 +10,13 @@ provider "aws" {
   default_tags {
     tags = { project = "game_theory_agents" }
   }
+}
+
+variable "entry_args" {
+  description = "arguments for scripts/llm_entry.py; the default is the full entry"
+  type        = string
+  default     = "--run-dir results/entry/haiku-neutral"
+  # short trial: -var 'entry_args=--run-dir results/entry/trial --opponents k92r self --lengths 63'
 }
 
 data "aws_caller_identity" "me" {}
@@ -98,8 +105,9 @@ resource "aws_instance" "runner" {
   iam_instance_profile                 = aws_iam_instance_profile.runner.name
   vpc_security_group_ids               = [aws_security_group.runner.id]
   associate_public_ip_address          = true
-  instance_initiated_shutdown_behavior = "terminate" # finishing the queue ends billing
-  user_data                            = templatefile("${path.module}/boot.sh", { bucket = local.bucket })
+  instance_initiated_shutdown_behavior = "terminate" # shutting down deletes the server, ending billing
+  user_data                            = templatefile("${path.module}/boot.sh", { bucket = local.bucket, entry_args = var.entry_args })
+  user_data_replace_on_change          = true # boot.sh only runs on first boot, so new settings need a new server
 
   metadata_options {
     http_tokens = "required"

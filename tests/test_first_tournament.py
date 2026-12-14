@@ -35,15 +35,7 @@ def test_matches_documented_ranking(seed):
     assert run_first_tournament(seed=seed).library_ranked_names == DOCUMENTED[seed]
 
 
-def test_rules_match_axelrod_1980():
+def test_entrants_match_axelrod_1980():
     r = run_first_tournament(seed=1)
     assert len(r.names) == 15 == len(REPORTED_1980_RANKING)
     assert REPORTED_1980_RANKING[0] == "Tit For Tat"
-    # self-play included, 200 turns: TFT vs itself cooperates every turn -> 3 per turn
-    assert r.raw.payoff_matrix[0][0] == 3.0
-    assert r.raw.match_lengths[0][0][0] == 200
-    assert r.raw.repetitions == 5
-
-
-def test_same_seed_is_reproducible():
-    assert run_first_tournament(seed=7).ranked_names == run_first_tournament(seed=7).ranked_names

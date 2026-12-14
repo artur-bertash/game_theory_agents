@@ -15,18 +15,20 @@ from dataclasses import dataclass
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import ClientError, ConnectionClosedError, EndpointConnectionError, ReadTimeoutError
+from botocore.exceptions import (ClientError, ConnectionClosedError, ConnectTimeoutError, EndpointConnectionError,
+                                 ReadTimeoutError)
 
 # Network blips (including failing to refresh `aws login` credentials) are retried, not fatal.
-TRANSIENT_ERRORS = (EndpointConnectionError, ConnectionClosedError, ReadTimeoutError)
-# ThrottlingException: over quota. InvalidSignatureException: request signed too long ago
-# (e.g. the machine slept); retrying re-signs it.
-RETRYABLE_CODES = ("ThrottlingException", "InvalidSignatureException")
+TRANSIENT_ERRORS = (EndpointConnectionError, ConnectionClosedError, ConnectTimeoutError, ReadTimeoutError)
+# Throttling: over quota. InvalidSignature: request signed too long ago (e.g. the machine
+# slept); retrying re-signs it. The rest are Bedrock's own temporary failures.
+RETRYABLE_CODES = ("ThrottlingException", "InvalidSignatureException", "ServiceUnavailableException",
+                   "InternalServerException", "ModelErrorException", "ModelNotReadyException",
+                   "ModelTimeoutException")
 
-DEFAULT_REGION = "us-east-2"
-HAIKU = "anthropic.claude-haiku-4-5-20251001-v1:0"
-SONNET = "anthropic.claude-sonnet-4-6"
-DEFAULT_MODEL = f"us.{HAIKU}"
+REGION = "us-east-2"
+MODELS = {"haiku": "anthropic.claude-haiku-4-5-20251001-v1:0", "sonnet": "anthropic.claude-sonnet-4-6"}
+HAIKU, SONNET = MODELS["haiku"], MODELS["sonnet"]
 
 # USD per million tokens (input, output). Global routing is ~10% cheaper.
 PRICES = {
@@ -68,11 +70,11 @@ def unwrap_move(text: str) -> str:
 
 
 class BedrockClient:
-    def __init__(self, model_id: str = DEFAULT_MODEL, region: str = DEFAULT_REGION):
+    def __init__(self, model_id: str):
         self.model_id = model_id
         self._client = boto3.client(
             "bedrock-runtime",
-            region_name=region,
+            region_name=REGION,
             config=Config(retries={"total_max_attempts": 1, "mode": "standard"}, max_pool_connections=64),
         )
 
@@ -99,7 +101,8 @@ class BedrockClient:
             raise RuntimeError("Bedrock still throttling or unreachable after 30 back-offs")
         usage = response["usage"]
         price_in, price_out = PRICES.get(self.model_id, (0.0, 0.0))
-        text = response["output"]["message"]["content"][0]["text"]
+        content = response["output"]["message"]["content"]
+        text = content[0]["text"] if content else ""  # empty reply: the player rejects it and asks again
         return Reply(
             text=unwrap_move(text) if choices else text,
             input_tokens=usage["inputTokens"],
@@ -113,10 +116,9 @@ class BedrockClient:
 class RoutedBedrock:
     """Alternate calls over several model routes, all paced by one shared budget."""
 
-    def __init__(self, model_ids: list[str], per_minute: float, region: str = DEFAULT_REGION, safety: float = 0.9):
-        self.model_id = model_ids[0]
-        self._clients = [BedrockClient(m, region) for m in model_ids]
-        self._interval = 60.0 / (per_minute * safety)
+    def __init__(self, model_ids: list[str], per_minute: float):
+        self._clients = [BedrockClient(m) for m in model_ids]
+        self._interval = 60.0 / per_minute
         self._next_free = 0.0
         self._turn = 0
         self._lock = threading.Lock()
@@ -136,9 +138,6 @@ class RoutedBedrock:
         return self._reserve().ask(prompt, system=system, max_tokens=max_tokens, temperature=temperature, choices=choices)
 
 
-def haiku_routes(per_minute: float = 20) -> RoutedBedrock:
-    return RoutedBedrock([f"us.{HAIKU}", f"global.{HAIKU}"], per_minute)
-
-
-def sonnet_routes(per_minute: float = 20) -> RoutedBedrock:
-    return RoutedBedrock([f"us.{SONNET}", f"global.{SONNET}"], per_minute)
+def routes(model: str, per_minute: float = 18) -> RoutedBedrock:
+    """Both routes of a model ("haiku" or "sonnet"). 18/min = 90% of our 2 x 10/min quota."""
+    return RoutedBedrock([f"us.{MODELS[model]}", f"global.{MODELS[model]}"], per_minute)

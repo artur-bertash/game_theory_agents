@@ -21,11 +21,6 @@ REPETITIONS = 5
 REPORTED_1980_RANKING = [str(s()) for s in axl.axelrod_first_strategies]
 
 
-def first_tournament_players(extra_players: list[axl.Player] | None = None) -> list[axl.Player]:
-    """Fresh instances of the original entrants, plus any extra players (e.g. LLMs)."""
-    return [s() for s in axl.axelrod_first_strategies] + list(extra_players or [])
-
-
 @dataclass
 class FirstTournamentResult:
     names: list[str]
@@ -33,26 +28,20 @@ class FirstTournamentResult:
     ranked_names: list[str]  # ranked by mean_score, as Axelrod did
     library_ranked_names: list[str]  # axelrod library's own ranking (median normalised score)
     cooperation_rate: np.ndarray  # per player: fraction of moves that were C
-    raw: axl.ResultSet
 
 
-def run_first_tournament(
-    seed: int,
-    extra_players: list[axl.Player] | None = None,
-    turns: int = TURNS,
-    repetitions: int = REPETITIONS,
-) -> FirstTournamentResult:
-    players = first_tournament_players(extra_players)
-    tournament = axl.Tournament(players=players, turns=turns, repetitions=repetitions, seed=seed)
+def run_first_tournament(seed: int) -> FirstTournamentResult:
+    players = [s() for s in axl.axelrod_first_strategies]
+    tournament = axl.Tournament(players=players, turns=TURNS, repetitions=REPETITIONS, seed=seed)
     results = tournament.play(progress_bar=False)
 
     # normalised_scores[i][r] = player i's mean score per turn in repetition r
     per_turn = np.array(results.normalised_scores)
-    mean_score = per_turn.mean(axis=1) * turns
+    mean_score = per_turn.mean(axis=1) * TURNS
     order = np.argsort(-mean_score, kind="stable")
     names = [str(p) for p in results.players]
 
-    total_moves = turns * len(players) * repetitions
+    total_moves = TURNS * len(players) * REPETITIONS
     coop = np.array([sum(row) for row in results.cooperation]) / total_moves
 
     return FirstTournamentResult(
@@ -61,5 +50,4 @@ def run_first_tournament(
         ranked_names=[names[i] for i in order],
         library_ranked_names=list(results.ranked_names),
         cooperation_rate=coop,
-        raw=results,
     )

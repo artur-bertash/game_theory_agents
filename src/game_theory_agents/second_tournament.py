@@ -26,25 +26,20 @@ class SecondTournamentResult:
     names: list[str]
     score_per_move: np.ndarray  # per player, averaged over all moves in all games
     pair_score_per_move: np.ndarray  # [i, j]: i's mean payoff per move against j
-    pair_by_length: np.ndarray  # [k, i, j]: i's mean payoff per move against j in game k
     ranked_names: list[str]
 
 
-def run_second_tournament(
-    seed: int,
-    extra_players: list[axl.Player] | None = None,
-    lengths: tuple[int, ...] = LENGTHS,
-) -> SecondTournamentResult:
-    players = original_players() + list(extra_players or [])
+def run_second_tournament(seed: int) -> SecondTournamentResult:
+    players = original_players()
     by_length = []
-    for k, length in enumerate(lengths):
+    for k, length in enumerate(LENGTHS):
         tournament = axl.Tournament(players=players, turns=length, repetitions=1, seed=seed * 1000 + k)
         res = tournament.play(progress_bar=False)  # serial: any `processes` value starts workers that can hang
         by_length.append(np.array(res.payoff_matrix))
     names = [str(p) for p in res.players]
 
     by_length = np.stack(by_length)
-    weights = np.array(lengths)[:, None, None] / sum(lengths)
+    weights = np.array(LENGTHS)[:, None, None] / sum(LENGTHS)
     pair = (by_length * weights).sum(axis=0)
     score = pair.mean(axis=1)
     order = np.argsort(-score, kind="stable")
@@ -52,6 +47,5 @@ def run_second_tournament(
         names=names,
         score_per_move=score,
         pair_score_per_move=pair,
-        pair_by_length=by_length,
         ranked_names=[names[i] for i in order],
     )

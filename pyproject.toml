@@ -1,7 +1,7 @@
 [project]
 name = "game-theory-agents"
 version = "0.1.0"
-description = "LLMs in Axelrod's Prisoner's Dilemma tournament, served on NVIDIA GPUs"
+description = "LLMs entered in Axelrod's second Prisoner's Dilemma tournament against the original 1980 programs"
 authors = [
     { email = "arturbertash88@gmail.com" }
 ]
