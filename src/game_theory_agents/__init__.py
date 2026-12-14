@@ -1,2 +1,1 @@
-def hello() -> str:
-    return "Hello from game-theory-agents!"
+"""LLMs in Axelrod's Prisoner's Dilemma tournament."""

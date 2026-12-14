@@ -1,6 +1,6 @@
 """Run the Axelrod tournament 1 replica over many seeds and save rank distributions.
 
-Usage: uv run python scripts/run_tournament1.py --seeds 100
+Usage: uv run python scripts/first_tournament.py --seeds 100
 """
 
 import argparse
@@ -13,13 +13,13 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from game_theory_agents.game.tournament1 import REPORTED_1980_RANKING, run_tournament  # noqa: E402
+from game_theory_agents.first_tournament import REPORTED_1980_RANKING, run_first_tournament  # noqa: E402
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, default=100)
-    parser.add_argument("--out", type=Path, default=Path("results/tournament1"))
+    parser.add_argument("--out", type=Path, default=Path("results/first_tournament"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
@@ -28,7 +28,7 @@ def main() -> int:
     scores = {n: [] for n in names}
     coop = {n: [] for n in names}
     for seed in range(args.seeds):
-        r = run_tournament(seed=seed)
+        r = run_first_tournament(seed=seed)
         for pos, n in enumerate(r.ranked_names, start=1):
             ranks[n].append(pos)
         for i, n in enumerate(r.names):

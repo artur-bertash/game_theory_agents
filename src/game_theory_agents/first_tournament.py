@@ -27,7 +27,7 @@ def first_tournament_players(extra_players: list[axl.Player] | None = None) -> l
 
 
 @dataclass
-class TournamentResult:
+class FirstTournamentResult:
     names: list[str]
     mean_score: np.ndarray  # per player: mean score per 200-turn match, over repetitions
     ranked_names: list[str]  # ranked by mean_score, as Axelrod did
@@ -36,12 +36,12 @@ class TournamentResult:
     raw: axl.ResultSet
 
 
-def run_tournament(
+def run_first_tournament(
     seed: int,
     extra_players: list[axl.Player] | None = None,
     turns: int = TURNS,
     repetitions: int = REPETITIONS,
-) -> TournamentResult:
+) -> FirstTournamentResult:
     players = first_tournament_players(extra_players)
     tournament = axl.Tournament(players=players, turns=turns, repetitions=repetitions, seed=seed)
     results = tournament.play(progress_bar=False)
@@ -55,7 +55,7 @@ def run_tournament(
     total_moves = turns * len(players) * repetitions
     coop = np.array([sum(row) for row in results.cooperation]) / total_moves
 
-    return TournamentResult(
+    return FirstTournamentResult(
         names=names,
         mean_score=mean_score,
         ranked_names=[names[i] for i in order],

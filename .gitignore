@@ -6,4 +6,3 @@ __pycache__/
 *.tfstate*
 .terraform/
 results/
-vendor/

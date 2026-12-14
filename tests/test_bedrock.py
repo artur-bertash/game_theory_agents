@@ -3,15 +3,8 @@ import os
 import boto3
 import pytest
 
-from game_theory_agents.players.bedrock import BedrockClient, parse_move
-
-
-@pytest.mark.parametrize(
-    "text,expected",
-    [("C", "C"), (" d\n", "D"), ("C.", "C"), ("Certainly! C", None), ("", None)],
-)
-def test_parse_move(text, expected):
-    assert parse_move(text) == expected
+from game_theory_agents.bedrock import BedrockClient, RoutedBedrock, unwrap_move
+from game_theory_agents.prompts import NEUTRAL, build_prompt, parse_label
 
 
 def _has_aws_credentials() -> bool:
@@ -26,9 +19,24 @@ def _has_aws_credentials() -> bool:
     reason="no AWS credentials (run `aws login`)",
 )
 def test_bedrock_returns_a_move():
-    client = BedrockClient()
-    reply = client.ask(
-        "You are playing a repeated game. Each round you choose C or D. "
-        "This is round 1. Reply with exactly one letter: C or D.",
-    )
-    assert parse_move(reply) in ("C", "D"), f"unexpected reply: {reply!r}"
+    reply = BedrockClient().ask(build_prompt([], []), system=NEUTRAL.system, max_tokens=NEUTRAL.max_tokens, choices=NEUTRAL.choices)
+    assert parse_label(reply.text) is not None, f"unexpected reply: {reply.text!r}"
+    assert reply.input_tokens > 0 and reply.usd > 0
+
+
+def test_unwrap_move():
+    assert unwrap_move('{"move": "B"}') == "B"
+    assert unwrap_move('{"mov') == '{"mov'  # cut off: left for the player to reject
+
+
+def test_routed_pacing_spreads_calls_over_routes(monkeypatch):
+    """Shared budget of 120/min -> calls alternate routes, 0.5 s apart overall."""
+    import time
+    routed = RoutedBedrock(["a", "b"], per_minute=120, safety=1.0)
+    used = []
+    for client in routed._clients:
+        monkeypatch.setattr(client, "ask", lambda *a, _m=client.model_id, **k: used.append((_m, time.monotonic())))
+    for _ in range(5):
+        routed.ask("x")
+    assert [m for m, _ in used] == ["a", "b", "a", "b", "a"]
+    assert used[-1][1] - used[0][1] >= 1.9  # 5 calls at 2/s overall

@@ -2,7 +2,7 @@
 
 import pytest
 
-from game_theory_agents.game.tournament1 import REPORTED_1980_RANKING, run_tournament
+from game_theory_agents.first_tournament import REPORTED_1980_RANKING, run_first_tournament
 
 # Rankings published in the axelrod docs ("Running Axelrod's First Tournament").
 DOCUMENTED = {
@@ -32,11 +32,11 @@ DOCUMENTED = {
 
 @pytest.mark.parametrize("seed", sorted(DOCUMENTED))
 def test_matches_documented_ranking(seed):
-    assert run_tournament(seed=seed).library_ranked_names == DOCUMENTED[seed]
+    assert run_first_tournament(seed=seed).library_ranked_names == DOCUMENTED[seed]
 
 
 def test_rules_match_axelrod_1980():
-    r = run_tournament(seed=1)
+    r = run_first_tournament(seed=1)
     assert len(r.names) == 15 == len(REPORTED_1980_RANKING)
     assert REPORTED_1980_RANKING[0] == "Tit For Tat"
     # self-play included, 200 turns: TFT vs itself cooperates every turn -> 3 per turn
@@ -46,4 +46,4 @@ def test_rules_match_axelrod_1980():
 
 
 def test_same_seed_is_reproducible():
-    assert run_tournament(seed=7).ranked_names == run_tournament(seed=7).ranked_names
+    assert run_first_tournament(seed=7).ranked_names == run_first_tournament(seed=7).ranked_names

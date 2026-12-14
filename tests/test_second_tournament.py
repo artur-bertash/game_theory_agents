@@ -3,7 +3,8 @@
 import axelrod as axl
 import pytest
 
-from game_theory_agents.game.tournament2 import LENGTHS, load_fortran, original_players, run_tournament2
+from game_theory_agents.fortran import load_fortran, original_players
+from game_theory_agents.second_tournament import LENGTHS, run_second_tournament
 
 
 def test_fortran_match_matches_wrapper_docs():
@@ -21,6 +22,6 @@ def test_entrants_and_rules():
 
 @pytest.mark.slow
 def test_tit_for_tat_wins():
-    r = run_tournament2(seed=0)
+    r = run_second_tournament(seed=0)
     assert r.ranked_names[0] == "k92r"
     assert r.pair_by_length.shape == (5, 63, 63)

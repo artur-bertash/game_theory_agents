@@ -1,6 +1,6 @@
 """Run Axelrod's second tournament (original Fortran strategies) over many seeds.
 
-Usage: uv run python scripts/run_tournament2.py --seeds 30
+Usage: uv run python scripts/second_tournament.py --seeds 30
 Compares against the revival paper (Glynatsi, Knight et al. 2025): TFT (k92r)
 ranks 1st with 2.878 per move and wins 63.3% of 25,000 runs.
 """
@@ -15,7 +15,8 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from game_theory_agents.game.tournament2 import original_rank, run_tournament2  # noqa: E402
+from game_theory_agents.fortran import original_rank  # noqa: E402
+from game_theory_agents.second_tournament import run_second_tournament  # noqa: E402
 
 PAPER_TOP15 = {
     "k92r": 2.878, "k42r": 2.861, "k49r": 2.826, "k44r": 2.826, "k75r": 2.826,
@@ -27,13 +28,13 @@ PAPER_TOP15 = {
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--seeds", type=int, default=30)
-    parser.add_argument("--out", type=Path, default=Path("results/tournament2"))
+    parser.add_argument("--out", type=Path, default=Path("results/second_tournament"))
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
 
     scores, ranks, names = [], [], None
     for seed in range(args.seeds):
-        r = run_tournament2(seed=seed)
+        r = run_second_tournament(seed=seed)
         names = r.names
         scores.append(r.score_per_move)
         ranks.append([r.ranked_names.index(n) + 1 for n in names])
