@@ -60,6 +60,7 @@ def main() -> int:
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--types-only", action="store_true", help="stop after the 8-bit and per-layer-type checks")
     args = parser.parse_args()
 
     rng = random.Random(args.seed)
@@ -82,6 +83,16 @@ def main() -> int:
            "noise_floor": compare(base_test, run(test, batch=max(1, args.batch // 2)), theirs_last)}
     with Quantized(model, mixed_plan(model, [])):
         out["rtn4"] = compare(base_test, run(test), theirs_last)
+    with Quantized(model, {n: 8 for n in layers}):  # sanity: 8 bits everywhere should sit near the floor
+        out["rtn8"] = compare(base_test, run(test), theirs_last)
+    out["by_type"] = {}  # which kind of layer carries the damage: 4 bits in that type only, in every block
+    for kind in sorted({n.rsplit(".", 1)[1] for n in layers}):
+        with Quantized(model, {n: 4 for n in layers if n.endswith("." + kind)}):
+            out["by_type"][kind] = compare(base_test, run(test), theirs_last)
+        print(f"  {kind}: margin change {out['by_type'][kind]['mean_abs_margin_change']:.3f}", file=sys.stderr, flush=True)
+    if args.types_only:
+        args.out.write_text(json.dumps(out, indent=2))
+        return 0
     print(f"[{time.time() - t0:.0f}s] floor flips {out['noise_floor']['flip_rate']}, 4-bit flips {out['rtn4']['flip_rate']}",
           file=sys.stderr)
 
