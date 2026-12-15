@@ -93,7 +93,7 @@ ladder) # speed, one change at a time, same 64 games (all originals + self, 63 m
 
 quant) # full tournaments at 16, 8 and 4 bits, $REPEATS each, then the same-situation comparison
   Q=$OUT/quant
-  for spec in bf16:Qwen/Qwen3-8B fp8:Qwen/Qwen3-8B-FP8 int4:Qwen/Qwen3-8B-AWQ; do
+  for spec in bf16:Qwen/Qwen3-8B int4:Qwen/Qwen3-8B-AWQ fp8:Qwen/Qwen3-8B-FP8; do # int4 before fp8: it matters more if time runs out
     tag=${spec%%:*} M=${spec#*:}
     if ! serve "$tag" "$M"; then
       [ "$tag" = bf16 ] && exit 1 # everything is compared against bf16
@@ -107,6 +107,8 @@ quant) # full tournaments at 16, 8 and 4 bits, $REPEATS each, then the same-situ
     step "$tag leans"
     leans measure --from $Q/bf16-r1 --vllm-url $URL --model "$M" --out "$Q/leans/$tag.jsonl"
     [ "$tag" = bf16 ] && leans measure --from $Q/bf16-r1 --vllm-url $URL --model "$M" --out $Q/leans/bf16-again.jsonl
+    # the append layout alone changes this model's choices, so check the 4-bit effect under both prompts
+    leans measure --from $Q/bf16-r1 --vllm-url $URL --model "$M" --layout append --out "$Q/leans/$tag-append.jsonl"
     stop_server
   done
   ;;
