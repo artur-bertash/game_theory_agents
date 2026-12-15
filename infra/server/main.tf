@@ -103,9 +103,6 @@ resource "aws_instance" "this" {
   }
   tags = { Name = var.name }
 
-  timeouts {
-    create = "3m" # a sold-out zone is retried silently until this expires
-  }
   lifecycle {
     ignore_changes = [ami] # a new AMI release must not replace a running server
   }

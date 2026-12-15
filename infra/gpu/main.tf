@@ -7,7 +7,8 @@ terraform {
 }
 
 provider "aws" {
-  region = "us-east-2"
+  region      = "us-east-2"
+  max_retries = 3 # the default 25 silently retries a sold-out zone for an hour
   default_tags {
     tags = { project = "game_theory_agents" }
   }
