@@ -21,6 +21,11 @@ build-backend = "uv_build"
 dev = [
     "pytest>=9.2.0",
 ]
+research = [
+    "accelerate>=1.16.0",
+    "torch>=2.15.0",
+    "transformers>=5.27.1",
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
