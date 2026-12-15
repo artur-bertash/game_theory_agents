@@ -17,7 +17,8 @@ def test_ask_restricts_the_answer_and_turns_thinking_off(fake_vllm):
     reply = client.ask("Round 1.", system="rules", max_tokens=20, temperature=1.0, choices=("A", "B"))
     assert reply.text == "B" and reply.input_tokens == 100
     body = server.requests[0]
-    assert body["structured_outputs"] == {"choice": ["A", "B"]} and body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert body["structured_outputs"]["json"]["properties"]["move"]["enum"] == ["A", "B"]
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
     assert client.counters() == {"prefix_cache_queries": 10.0, "prefix_cache_hits": 8.0, "num_preemptions": 0.0}
 
 

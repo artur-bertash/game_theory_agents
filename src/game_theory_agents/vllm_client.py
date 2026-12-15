@@ -8,7 +8,9 @@ import time
 
 import urllib3
 
-from game_theory_agents.bedrock import Reply
+from game_theory_agents.bedrock import Reply, unwrap_move
+
+PREFILL = '{"move": "'  # same JSON answer format as the Bedrock runs
 
 
 class VLLMClient:
@@ -18,8 +20,11 @@ class VLLMClient:
         # one connection per game in flight, so the server can batch them
         self._http = urllib3.PoolManager(maxsize=128, block=True, timeout=urllib3.Timeout(connect=10, read=600))
 
-    def _chat(self, prompt: str, system: str | None, **extra) -> dict:
+    def _chat(self, prompt: str, system: str | None, prefill: bool = False, **extra) -> dict:
         messages = ([{"role": "system", "content": system}] if system else []) + [{"role": "user", "content": prompt}]
+        if prefill:  # start the answer for the model; it continues from there
+            messages.append({"role": "assistant", "content": PREFILL})
+            extra |= {"continue_final_message": True, "add_generation_prompt": False}
         body = {"model": self.model, "messages": messages,
                 "chat_template_kwargs": {"enable_thinking": False}, **extra}  # Qwen3: answer directly
         r = self._http.request("POST", self.base_url + "/v1/chat/completions", body=json.dumps(body),
@@ -30,18 +35,21 @@ class VLLMClient:
 
     def ask(self, prompt: str, system: str | None = None, max_tokens: int = 5, temperature: float = 0.0,
             choices: tuple[str, ...] | None = None) -> Reply:
-        extra = {"structured_outputs": {"choice": list(choices)}} if choices else {}  # only these answers
+        schema = {"type": "object", "properties": {"move": {"type": "string", "enum": list(choices or ())}},
+                  "required": ["move"], "additionalProperties": False}
+        extra = {"structured_outputs": {"json": schema}} if choices else {}  # {"move": <a choice>} only, as on Bedrock
         t0 = time.perf_counter()
         out = self._chat(prompt, system, max_tokens=max_tokens, temperature=temperature, **extra)
-        return Reply(text=out["choices"][0]["message"]["content"] or "",
+        text = out["choices"][0]["message"]["content"] or ""
+        return Reply(text=unwrap_move(text) if choices else text,
                      input_tokens=out["usage"]["prompt_tokens"], output_tokens=out["usage"]["completion_tokens"],
                      latency_ms=round((time.perf_counter() - t0) * 1000), usd=0.0, route=self.model)
 
     def lean(self, prompt: str, system: str | None, choices: tuple[str, str]) -> dict[str, float] | None:
-        """P(each choice) as the first answer token, renormalized over the choices; None if neither is in the
-        top 20. vLLM returns raw log-probabilities by default, so no A/B restriction distorts them.
-        (Checked with Qwen3's tokenizer: "A" and "B" are single tokens and come right after the chat template.)"""
-        out = self._chat(prompt, system, max_tokens=1, temperature=0.0, logprobs=True, top_logprobs=20)
+        """P(each choice) for the token after '{"move": "', renormalized over the choices; None if neither is in
+        the top 20. vLLM returns raw log-probabilities by default, so nothing distorts them.
+        (Checked with Qwen3's tokenizer: '{"move": "' ends on a token boundary and "A", "B" are single tokens.)"""
+        out = self._chat(prompt, system, prefill=True, max_tokens=1, temperature=0.0, logprobs=True, top_logprobs=20)
         top = {e["token"]: e["logprob"] for e in out["choices"][0]["logprobs"]["content"][0]["top_logprobs"]}
         probs = {c: math.exp(top[c]) if c in top else 0.0 for c in choices}
         total = sum(probs.values())

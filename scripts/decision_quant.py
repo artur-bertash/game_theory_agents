@@ -75,14 +75,17 @@ def main() -> int:
     block_of = {name: int(name.split("layers.")[1].split(".")[0]) for name in layers}
     t0 = time.time()
 
-    def run(sits, batch=args.batch):
-        return margins(model, tok, sits, batch=batch)
+    def run(sits, batch=args.batch, mass=None):
+        return margins(model, tok, sits, batch=batch, mass=mass)
 
-    base_test, base_calib = run(test), run(calib)
+    mass = {"bf16": [], "rtn4": []}  # probability on A or B at all: low means the decision is not the model's answer
+    base_test, base_calib = run(test, mass=mass["bf16"]), run(calib)
     out = {"model": args.model, "situations": {"pool": len(pool), "calib": len(calib), "test": len(test)},
            "noise_floor": compare(base_test, run(test, batch=max(1, args.batch // 2)), theirs_last)}
     with Quantized(model, mixed_plan(model, [])):
-        out["rtn4"] = compare(base_test, run(test), theirs_last)
+        out["rtn4"] = compare(base_test, run(test, mass=mass["rtn4"]), theirs_last)
+    out["mass_on_choices"] = {k: sum(v) / len(v) for k, v in mass.items()}
+    print(f"probability on A or B: {out['mass_on_choices']}", file=sys.stderr, flush=True)
     with Quantized(model, {n: 8 for n in layers}):  # sanity: 8 bits everywhere should sit near the floor
         out["rtn8"] = compare(base_test, run(test), theirs_last)
     out["by_type"] = {}  # which kind of layer carries the damage: 4 bits in that type only, in every block

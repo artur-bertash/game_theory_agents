@@ -62,7 +62,7 @@ class FakeVLLM:
             def do_POST(self):
                 body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
                 fake.requests.append(body)
-                choice = {"message": {"content": reply}}
+                choice = {"message": {"content": json.dumps({"move": reply}) if "structured_outputs" in body else reply}}
                 if body.get("logprobs"):  # half the mass on another token, to check renormalizing
                     top = [("A", p_coop / 2), ("B", (1 - p_coop) / 2), (" ", 0.5)]
                     choice["logprobs"] = {"content": [{"top_logprobs": [
