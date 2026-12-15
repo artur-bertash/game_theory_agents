@@ -74,6 +74,7 @@ def main() -> int:
     parser.add_argument("--lengths", type=int, nargs="+", default=list(LENGTHS), help="game lengths to play")
     parser.add_argument("--workers", type=int, default=2)  # the API quota is the limit, not threads
     parser.add_argument("--seed", type=int, default=0, help="seed of the originals-only tournament used to rank")
+    parser.add_argument("--skip-rank", action="store_true", help="don't rank (it takes minutes; rerun later to rank)")
     args = parser.parse_args()
 
     opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
@@ -85,7 +86,9 @@ def main() -> int:
 
     matches = load_matches(args.run_dir)
     summary = summarize(matches, args.run_dir, args)
-    if len(matches) < FULL_ENTRY_MATCHES:  # skip the few-minute originals tournament until it can be used
+    if args.skip_rank:
+        print("not ranked (--skip-rank)")
+    elif len(matches) < FULL_ENTRY_MATCHES:  # skip the few-minute originals tournament until it can be used
         print(f"not ranked: {len(matches)} of {FULL_ENTRY_MATCHES} matches done")
     else:
         ranking = rank_entry(matches, run_second_tournament(seed=args.seed))

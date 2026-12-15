@@ -66,17 +66,19 @@ def main() -> int:
     parser.add_argument("--layout", choices=LAYOUTS, default="original")
     parser.add_argument("--length", type=int, default=63)
     parser.add_argument("--opponents", nargs="+", help="default: all originals + self")
+    parser.add_argument("--limit", type=int, help="only the first N originals (+ self)")
+    parser.add_argument("--run-dir", type=Path, help="where the games go (default: a new dir next to --out)")
     parser.add_argument("--out", type=Path, default=Path("results/gpu/bench.jsonl"))
     args = parser.parse_args()
 
     client = VLLMClient(args.vllm_url, args.model)
-    opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
-    run_dir = args.out.parent / "bench" / f"{args.label}-{int(time.time())}"
+    opponents = args.opponents or [*load_fortran().second_tournament_strategies[:args.limit], SELF]
+    run_dir = args.run_dir or args.out.parent / "bench" / f"{args.label}-{int(time.time())}"
     before = client.metrics()
     t0 = time.perf_counter()
     failed = play_entry(client, run_dir, opponents, workers=args.workers, lengths=(args.length,), layout=args.layout)
     row = {"label": args.label, "model": args.model, "workers": args.workers, "layout": args.layout,
-           "games": len(opponents), "length": args.length, "failed": failed,
+           "games": len(opponents), "length": args.length, "run_dir": str(run_dir), "failed": failed,
            **stats(run_dir, time.perf_counter() - t0),
            "prefix_cache_hit_rate": cache_hit_rate(before, client.metrics()), "gpu_memory_mib": gpu_memory_mib()}
     args.out.parent.mkdir(parents=True, exist_ok=True)
