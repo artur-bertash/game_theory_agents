@@ -57,6 +57,17 @@ class Steer:
         self.handle.remove()
 
 
+def split_nulls(x: torch.Tensor, n: int, g: torch.Generator) -> torch.Tensor:
+    """Unit directions between two random halves of the same states: the fair baseline for
+    `directions`, since they live in the same high-variance subspace."""
+    out = []
+    for _ in range(n):
+        perm = torch.randperm(len(x), generator=g)
+        d = x[perm[: len(x) // 2]].mean(0) - x[perm[len(x) // 2:]].mean(0)
+        out.append(d / d.norm())
+    return torch.stack(out)
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--model", default="Qwen/Qwen3-1.7B")
@@ -64,6 +75,9 @@ def main() -> int:
     parser.add_argument("--n", type=int, default=600, help="situations (half after their D, half after their C)")
     parser.add_argument("--alphas", type=float, nargs="+", default=[-2, -1, -0.5, 0, 0.5, 1, 2])
     parser.add_argument("--seed", type=int, default=0)
+    parser.add_argument("--controls", type=int, default=0,
+                        help="only steer: the signal vs this many random and this many data-like directions, then stop")
+    parser.add_argument("--layers", type=int, nargs="+", help="layers to steer (default: best, 1/3, 1/2, 2/3)")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
 
@@ -94,8 +108,28 @@ def main() -> int:
     print(f"probe R^2 by layer {[round(r, 2) for r in out['probe_r2']]}; best {best}", file=sys.stderr)
 
     test = sits[half:]
+    layers = args.layers or sorted({best, n_layers // 3, n_layers // 2, 2 * n_layers // 3})
+    if args.controls:  # is the effect specific to the signal, or does any push this hard do it?
+        g = torch.Generator().manual_seed(args.seed)
+        out["controls"] = {}
+        for layer in layers:
+            rand = torch.randn(args.controls, h.shape[2], generator=g)
+            kinds = {"signal": directions[layer].unsqueeze(0), "random": rand, "split_null": split_nulls(h[:half, layer], args.controls, g)}
+            rows = out["controls"][layer] = {}
+            for alpha in args.alphas:
+                rows[str(alpha)] = {}
+                for kind, vectors in kinds.items():
+                    ps = []
+                    for v in vectors:
+                        with Steer(model, layer - 1, alpha * norms[layer] * v / v.norm()):
+                            ps.append(float(torch.sigmoid(margins(model, tok, test)).mean()))
+                    rows[str(alpha)][kind] = ps
+                print(f"control layer {layer} alpha {alpha}: " + ", ".join(f"{k} {[round(p, 2) for p in v]}" for k, v in rows[str(alpha)].items()), file=sys.stderr)
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(out, indent=2))
+        return 0
     out["steering"] = {}
-    for layer in sorted({best, n_layers // 3, n_layers // 2, 2 * n_layers // 3}):
+    for layer in layers:
         unit = directions[layer] / directions[layer].norm()
         curve, masses = [], []
         for alpha in args.alphas:  # alpha in units of the layer's mean hidden-state norm
@@ -116,14 +150,7 @@ def main() -> int:
         unit = directions[i] / directions[i].norm()
         rand = torch.randn(32, unit.numel(), generator=g)
         rand = rand / rand.norm(dim=1, keepdim=True)
-        # data-like null: mean difference between two random halves of the same situations.
-        # Lives in the same high-variance subspace as real directions, so it is the fair baseline.
-        nulls = []
-        for _ in range(32):
-            perm = torch.randperm(half, generator=g)
-            d = first[perm[: half // 2], i].mean(0) - first[perm[half // 2:], i].mean(0)
-            nulls.append(d / d.norm())
-        nulls = torch.stack(nulls)
+        nulls = split_nulls(first[:, i], 32, g)
         along.append({"layer": i, "error_along_direction": float((err[:, i] @ unit).abs().mean()),
                       "error_along_random": float((err[:, i] @ rand.T).abs().mean()),
                       "error_along_split_null": float((err[:, i] @ nulls.T).abs().mean()),
