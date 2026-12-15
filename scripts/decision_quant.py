@@ -41,6 +41,7 @@ def compare(base: torch.Tensor, other: torch.Tensor, theirs_last: list[str]) -> 
     pb, po = torch.sigmoid(base), torch.sigmoid(other)
     return {
         "mean_abs_margin_change": float((base - other).abs().mean()),
+        "mean_margin_shift": float((other - base).mean()),  # > 0: pushed toward cooperating
         "mean_abs_p_change": float((pb - po).abs().mean()),
         "confident": int(sure.sum()),
         "flips": int(flipped.sum()),
