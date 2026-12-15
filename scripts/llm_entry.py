@@ -40,7 +40,7 @@ def summarize(matches: list[dict], run_dir: Path, args) -> dict:
     cost = sum(c["usd"] for c in calls)
     latencies = [c["ms"] for c in calls]
     summary = {
-        "model": args.model, "style": args.style, "layout": args.layout, "temperature": args.temperature,
+        "model": args.model, "style": args.style, "layout": args.layout, "one_token": args.one_token, "temperature": args.temperature,
         "matches": len(matches), "moves": moves, "api_calls": len(calls),
         "invalid": sum(c["action"] is None for c in calls),
         "input_tokens": sum(c["in"] for c in calls), "output_tokens": sum(c["out"] for c in calls),
@@ -67,6 +67,7 @@ def main() -> int:
     parser.add_argument("--run-dir", type=Path, required=True, help="where results go; reuse it to resume")
     parser.add_argument("--model", default="haiku", help="haiku or sonnet (Bedrock), or the model name on --vllm-url")
     parser.add_argument("--vllm-url", help="use our own vLLM server instead of Bedrock")
+    parser.add_argument("--one-token", action="store_true", help="vLLM: generate only the move, not the JSON around it")
     parser.add_argument("--layout", choices=LAYOUTS, default="original", help="prompt layout (see prompts.py)")
     parser.add_argument("--style", choices=sorted(STYLES), default="neutral")
     parser.add_argument("--temperature", type=float, default=1.0)
@@ -78,7 +79,7 @@ def main() -> int:
     args = parser.parse_args()
 
     opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
-    backend = VLLMClient(args.vllm_url, args.model) if args.vllm_url else routes(args.model)
+    backend = VLLMClient(args.vllm_url, args.model, args.one_token) if args.vllm_url else routes(args.model)
     before = backend.counters() if args.vllm_url else None
     t0 = time.time()
     failed = play_entry(backend, args.run_dir, opponents, args.style, args.temperature, args.workers,

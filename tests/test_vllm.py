@@ -22,6 +22,16 @@ def test_ask_restricts_the_answer_and_turns_thinking_off(fake_vllm):
     assert client.counters() == {"prefix_cache_queries": 10.0, "prefix_cache_hits": 8.0, "num_preemptions": 0.0}
 
 
+def test_one_token_prefills_the_json_and_generates_only_the_move(fake_vllm):
+    server = fake_vllm(reply="B")
+    reply = VLLMClient(server.url, "m", one_token=True).ask("hi", "sys", choices=("A", "B"))
+    body = server.requests[-1]
+    assert reply.text == "B"
+    assert body["max_tokens"] == 1 and body["continue_final_message"] and not body["add_generation_prompt"]
+    assert body["messages"][-1] == {"role": "assistant", "content": '{"move": "'}
+    assert body["structured_outputs"] == {"choice": ["A", "B"]}
+
+
 def test_many_games_at_once_all_finish(tmp_path, fake_vllm):
     opponents = ["k92r", "k36r", "k61r", "k34r", "krandomc", "k42r", SELF]
     assert play_entry(VLLMClient(fake_vllm().url, "m"), tmp_path, opponents, workers=7, lengths=(6, 7)) == 0

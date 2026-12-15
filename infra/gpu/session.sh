@@ -43,9 +43,10 @@ profile() { # name, model, then entry args: record 60 s of GPU activity under lo
     --trace-fork-before-exec=true --cuda-graph-trace=node --capture-range=cudaProfilerApi --capture-range-end=stop \
     $VLLM serve "$model" "${SERVE_ARGS[@]}" --profiler-config.profiler cuda || return 1
   entry --model "$model" --lengths 63 --run-dir "$(fresh $OUT/nsys/games-$name)" "$@" &
+  local games=$!
   sleep 30 # past warm-up
   curl -sf -X POST $URL/start_profile; sleep 60; curl -sf -X POST $URL/stop_profile
-  wait; stop_server
+  wait $games; stop_server # not a bare wait: the S3 sync loop never ends
 }
 
 case $1 in
@@ -53,6 +54,7 @@ smoke) # ~15 min with a tiny model: does every piece work on this machine?
   M=Qwen/Qwen3-0.6B
   serve smoke $M || exit 1
   step entry; entry --model $M --opponents k92r k36r self --lengths 63 --workers 3 --run-dir $OUT/smoke/entry
+  step one-token; entry --model $M --opponents k92r k36r self --lengths 63 --workers 3 --one-token --run-dir $OUT/smoke/one-token
   step leans; leans measure --from $OUT/smoke/entry --vllm-url $URL --model $M --out $OUT/smoke/leans.jsonl
   stop_server
   step profile; profile smoke $M --workers 4
@@ -68,6 +70,7 @@ ladder) # speed, one change at a time, same 64 games (all originals + self, 63 m
   serve cache $M || exit 1
   step prefix-cache; entry --model $M --lengths 63 --workers 64 --run-dir "$(fresh $L/prefix-cache)"
   step append; entry --model $M --lengths 63 --workers 64 --layout append --run-dir "$(fresh $L/append)"
+  step one-token; entry --model $M --lengths 63 --workers 64 --one-token --run-dir "$(fresh $L/one-token)"
   step layout-check # does the new layout change choices? same situations, both layouts
   SRC=$(ls -d $L/prefix-cache-* | tail -1)
   leans measure --from "$SRC" --vllm-url $URL --model $M --out $L/leans-original.jsonl
@@ -76,7 +79,7 @@ ladder) # speed, one change at a time, same 64 games (all originals + self, 63 m
   stop_server
   step profiles
   profile baseline $M --workers 1
-  profile best $M --workers 64 --layout append
+  profile best $M --workers 64 --one-token
   ;;
 
 quant) # full tournaments at 16, 8 and 4 bits, $REPEATS each, then the same-situation comparison

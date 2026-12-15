@@ -14,9 +14,11 @@ PREFILL = '{"move": "'  # same JSON answer format as the Bedrock runs
 
 
 class VLLMClient:
-    def __init__(self, base_url: str, model: str):
+    def __init__(self, base_url: str, model: str, one_token: bool = False):
+        """one_token: we write '{"move": "' ourselves and the model generates only the choice (1 token, not ~7)."""
         self.base_url = base_url.rstrip("/")
         self.model = model
+        self.one_token = one_token
         # one connection per game in flight, so the server can batch them
         self._http = urllib3.PoolManager(maxsize=128, block=True, timeout=urllib3.Timeout(connect=10, read=600))
 
@@ -38,10 +40,15 @@ class VLLMClient:
         schema = {"type": "object", "properties": {"move": {"type": "string", "enum": list(choices or ())}},
                   "required": ["move"], "additionalProperties": False}
         extra = {"structured_outputs": {"json": schema}} if choices else {}  # {"move": <a choice>} only, as on Bedrock
+        one = self.one_token and bool(choices)
+        if one:
+            extra, max_tokens = {"structured_outputs": {"choice": list(choices)}}, 1
         t0 = time.perf_counter()
-        out = self._chat(prompt, system, max_tokens=max_tokens, temperature=temperature, **extra)
+        out = self._chat(prompt, system, prefill=one, max_tokens=max_tokens, temperature=temperature, **extra)
         text = out["choices"][0]["message"]["content"] or ""
-        return Reply(text=unwrap_move(text) if choices else text,
+        if one:  # some servers echo the prefill
+            text = text.removeprefix(PREFILL)
+        return Reply(text=unwrap_move(text) if choices and not one else text,
                      input_tokens=out["usage"]["prompt_tokens"], output_tokens=out["usage"]["completion_tokens"],
                      latency_ms=round((time.perf_counter() - t0) * 1000), usd=0.0, route=self.model)
 
