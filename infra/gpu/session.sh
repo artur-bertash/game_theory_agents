@@ -34,6 +34,9 @@ SERVE_ARGS=(--port 8000 --max-model-len 8192 --gpu-memory-utilization 0.95 --see
 serve() { local name=$1 model=$2; shift 2; start_server "$name" $VLLM serve "$model" "${SERVE_ARGS[@]}" "$@"; }
 entry() { uv run --frozen python scripts/llm_entry.py --vllm-url $URL --skip-rank "$@"; }
 leans() { uv run --frozen python scripts/leans.py "$@"; }
+sampling_ok() { # model, tag: are played moves drawn from the model's own probabilities? If not, nothing here means anything
+  uv run --frozen python scripts/sampling_check.py --vllm-url $URL --model "$1" --out "$OUT/sampling/$2.json"
+}
 step() { echo "== $(date -u +%H:%M) $*"; }
 fresh() { echo "$1-$(date +%s)"; } # speed runs always start empty, so their timings are this run's only
 
@@ -48,7 +51,9 @@ profile() { # name, model, then entry args: record 60 s of GPU activity under lo
   local games=$!
   sleep 30 # past warm-up
   curl -sf -X POST $URL/start_profile; sleep 60; curl -sf -X POST $URL/stop_profile
-  wait $games; stop_server # not a bare wait: the S3 sync loop never ends
+  pkill -f scripts/llm_entry.py; wait $games # the capture is done; a bare wait would hang on the S3 sync loop
+  for _ in $(seq 60); do [ -s "$OUT/nsys/$name.nsys-rep" ] && break; sleep 5; done # stopping earlier loses the report
+  sleep 10; stop_server
 }
 
 case $1 in
@@ -57,6 +62,7 @@ smoke) # ~15 min with a tiny model: does every piece work on this machine?
   serve smoke $M || exit 1
   step entry; entry --model $M --opponents k92r k36r self --lengths 63 --workers 3 --run-dir $OUT/smoke/entry
   step one-token; entry --model $M --opponents k92r k36r self --lengths 63 --workers 3 --one-token --run-dir $OUT/smoke/one-token
+  step sampling; sampling_ok $M smoke || exit 1
   step leans; leans measure --from $OUT/smoke/entry --vllm-url $URL --model $M --out $OUT/smoke/leans.jsonl
   stop_server
   step profile; profile smoke $M --workers 4
@@ -66,6 +72,7 @@ ladder) # speed, one change at a time, same 64 games (all originals + self, 63 m
   M=Qwen/Qwen3-8B
   L=$OUT/ladder
   serve nocache $M --no-enable-prefix-caching || exit 1
+  step sampling; sampling_ok $M ladder || exit 1
   step baseline; entry --model $M --lengths 63 --workers 1 --run-dir "$(fresh $L/baseline)"
   step batched; entry --model $M --lengths 63 --workers 64 --run-dir "$(fresh $L/batched)"
   stop_server
@@ -92,9 +99,10 @@ quant) # full tournaments at 16, 8 and 4 bits, $REPEATS each, then the same-situ
       [ "$tag" = bf16 ] && exit 1 # everything is compared against bf16
       continue
     fi
+    step "$tag sampling"; sampling_ok "$M" "$tag" || { stop_server; [ "$tag" = bf16 ] && exit 1; continue; }
     for r in $(seq "$REPEATS"); do
       step "$tag run $r" # a failed match is replayed by the second try
-      entry --model "$M" --workers 64 --run-dir "$Q/$tag-r$r" || entry --model "$M" --workers 64 --run-dir "$Q/$tag-r$r"
+      entry --model "$M" --workers 64 --one-token --run-dir "$Q/$tag-r$r" || entry --model "$M" --workers 64 --one-token --run-dir "$Q/$tag-r$r"
     done
     step "$tag leans"
     leans measure --from $Q/bf16-r1 --vllm-url $URL --model "$M" --out "$Q/leans/$tag.jsonl"
