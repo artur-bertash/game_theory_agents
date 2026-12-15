@@ -89,6 +89,7 @@ def main() -> int:
     for b in range(n_blocks):
         with Quantized(model, {n: 4 for n in layers if block_of[n] == b}):
             sensitivity.append(float((run(calib) - base_calib).abs().mean()))
+        print(f"  block {b}: {sensitivity[-1]:.3f}", file=sys.stderr, flush=True)
     out["block_sensitivity"] = sensitivity
     print(f"[{time.time() - t0:.0f}s] sensitivity {[round(s, 3) for s in sensitivity]}", file=sys.stderr)
 

@@ -49,7 +49,7 @@ def margins(model, tok, situations: list[dict], batch: int = 8, hidden: bool = F
     for i in range(0, len(situations), batch):
         texts = [prompt_text(tok, s["mine"], s["theirs"]) for s in situations[i:i + batch]]
         enc = tok(texts, return_tensors="pt", padding=True).to(model.device)
-        res = model(**enc, output_hidden_states=hidden)
+        res = model(**enc, output_hidden_states=hidden, logits_to_keep=1)  # only the answer position: full logits are GBs
         last = res.logits[:, -1].float()
         out_m.append((last[:, a] - last[:, b]).cpu())
         if hidden:
