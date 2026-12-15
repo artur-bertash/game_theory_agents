@@ -28,7 +28,9 @@ start_server() { # name, then the command; waits for the model to load (max 15 m
   done
   stop_server; return 1
 }
-SERVE_ARGS=(--port 8000 --max-model-len 8192 --gpu-memory-utilization 0.95 --seed 0)
+# --generation-config vllm: ignore Qwen's own defaults (top_p 0.95, top_k 20), which would delete any move
+# with under 5% probability, i.e. the rare defections this project measures
+SERVE_ARGS=(--port 8000 --max-model-len 8192 --gpu-memory-utilization 0.95 --seed 0 --generation-config vllm)
 serve() { local name=$1 model=$2; shift 2; start_server "$name" $VLLM serve "$model" "${SERVE_ARGS[@]}" "$@"; }
 entry() { uv run --frozen python scripts/llm_entry.py --vllm-url $URL --skip-rank "$@"; }
 leans() { uv run --frozen python scripts/leans.py "$@"; }
