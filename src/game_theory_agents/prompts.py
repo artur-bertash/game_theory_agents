@@ -69,7 +69,20 @@ def parse_label(text: str, style: PromptStyle = NEUTRAL) -> axl.Action | None:
     return from_label.get(text.strip().rstrip(".").strip().upper())
 
 
-def build_prompt(my_history: list[axl.Action], their_history: list[axl.Action], style: PromptStyle = NEUTRAL) -> str:
+LAYOUTS = ("original", "append")
+
+
+def build_prompt(my_history: list[axl.Action], their_history: list[axl.Action], style: PromptStyle = NEUTRAL,
+                 layout: str = "original") -> str:
+    """The message for one move. Same information in both layouts.
+
+    "original" (used for every Bedrock run) puts the round number first, so two
+    consecutive prompts share nothing after the system prompt. "append" lists one
+    line per past round with the round number last, so each prompt starts with the
+    previous one and a server's prefix cache can reuse nearly all of it.
+    """
+    if layout == "append":
+        return _append_prompt(my_history, their_history, style)
     n = len(my_history)
     if n == 0:
         return "Round 1. No rounds played yet. Your choice?"
@@ -86,3 +99,15 @@ def build_prompt(my_history: list[axl.Action], their_history: list[axl.Action], 
         f"Score so far: you {my_score}, them {their_score}.\n"
         f"Your choice?"
     )
+
+
+def _append_prompt(my_history, their_history, style):
+    labels, game = style.labels, axl.Game()
+    lines = ["Past rounds (you, them):"]
+    for i, (a, b) in enumerate(zip(my_history, their_history), 1):
+        lines.append(f"{i}. {labels[a]} {labels[b]}")
+    if not my_history:
+        lines.append("none yet")
+    my_score = sum(game.score((a, b))[0] for a, b in zip(my_history, their_history))
+    their_score = sum(game.score((a, b))[1] for a, b in zip(my_history, their_history))
+    return "\n".join(lines) + f"\nScore so far: you {my_score}, them {their_score}.\nRound {len(my_history) + 1}. Your choice?"

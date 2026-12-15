@@ -43,6 +43,7 @@ class LLMPlayer(axl.Player):
         temperature: float = 1.0,
         log: MoveLog | None = None,
         style: str = "neutral",
+        layout: str = "original",
     ):
         super().__init__()
         self.backend = backend
@@ -50,13 +51,14 @@ class LLMPlayer(axl.Player):
         self.temperature = temperature
         self.log = log
         self.style = STYLES[style]
+        self.layout = layout
 
     def __repr__(self) -> str:
         return self.label
 
     def strategy(self, opponent: axl.Player) -> axl.Action:
         style = self.style
-        prompt = build_prompt(list(self.history), list(opponent.history), style)
+        prompt = build_prompt(list(self.history), list(opponent.history), style, self.layout)
         base = {"player": self.label, "style": style.name, "opponent": str(opponent),
                 "round": len(self.history) + 1, "t": time.time()}
         for attempt in (0, 1):

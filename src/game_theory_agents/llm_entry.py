@@ -71,6 +71,7 @@ def play_entry(
     temperature: float = 1.0,
     workers: int = 2,
     lengths: tuple[int, ...] = LENGTHS,
+    layout: str = "original",
 ) -> int:
     """Play the LLM against each opponent at each length. Returns the number of failed matches.
 
@@ -103,7 +104,7 @@ def play_entry(
     write_lock = threading.Lock()
 
     def new_llm(label: str = "LLM") -> LLMPlayer:
-        return LLMPlayer(backend, label=label, temperature=temperature, log=log, style=style)
+        return LLMPlayer(backend, label=label, temperature=temperature, log=log, style=style, layout=layout)
 
     def play(name: str, length: int) -> bool:
         try:
@@ -158,3 +159,29 @@ def rank_entry(matches: list[dict], originals: SecondTournamentResult) -> list[t
     self_play = (llm_vs[SELF] + vs_llm[SELF]) / 2 / total_moves
     scores["LLM"] = (sum(llm_vs[name] for name in originals.names) / total_moves + self_play) / n
     return sorted(scores.items(), key=lambda kv: -kv[1])
+
+
+def bootstrap_rank(matches: list[dict], ranking: list[tuple[str, float]], n: int = 2000, seed: int = 0) -> dict:
+    """How much of the LLM's score and rank could be luck, from one run.
+
+    Resamples each opponent's games (with replacement) and recomputes the LLM's
+    score per move; the originals' scores are held at their ranked values.
+    Returns 95% intervals. A rough guide: repeated runs are the real test.
+    """
+    rng = np.random.default_rng(seed)
+    by_opp: dict[str, list[dict]] = {}
+    for m in matches:
+        by_opp.setdefault(m["opponent"], []).append(m)
+    others = np.array([s for name, s in ranking if name != "LLM"])
+    scores = np.empty(n)
+    for k in range(n):
+        per_opp = []
+        for name, games in by_opp.items():
+            pick = [games[i] for i in rng.integers(len(games), size=len(games))]
+            pts = sum(g["llm_score"] + (g["opp_score"] if name == SELF else 0) for g in pick)
+            moves = sum(g["length"] * (2 if name == SELF else 1) for g in pick)
+            per_opp.append(pts / moves)
+        scores[k] = np.mean(per_opp)
+    ranks = 1 + (others[None, :] > scores[:, None]).sum(axis=1)
+    return {"score_ci95": [float(x) for x in np.percentile(scores, [2.5, 97.5])],
+            "rank_ci95": [int(x) for x in np.percentile(ranks, [2.5, 97.5])]}

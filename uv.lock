@@ -420,6 +420,7 @@ dependencies = [
     { name = "axelrod" },
     { name = "axelrod-fortran" },
     { name = "boto3", extra = ["crt"] },
+    { name = "urllib3" },
 ]
 
 [package.dev-dependencies]
@@ -432,6 +433,7 @@ requires-dist = [
     { name = "axelrod", specifier = ">=4.14.0" },
     { name = "axelrod-fortran", specifier = ">=0.4.8" },
     { name = "boto3", extras = ["crt"], specifier = ">=1.44.23" },
+    { name = "urllib3", specifier = ">=2.5" },
 ]
 
 [package.metadata.requires-dev]

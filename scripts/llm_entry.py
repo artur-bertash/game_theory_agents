@@ -6,6 +6,8 @@ Pilot against a few originals:
     uv run python scripts/llm_entry.py --opponents k92r k34r k61r k36r krandomc --run-dir results/pilot/x
 Short check (TFT and self-play, shortest game only):
     uv run python scripts/llm_entry.py --opponents k92r self --lengths 63 --run-dir results/entry/trial
+Our own model on a vLLM server (the GPU runs), 64 games at once:
+    uv run python scripts/llm_entry.py --vllm-url http://localhost:8000 --model Qwen/Qwen3-8B --workers 64 --run-dir ...
 Rerunning with the same --run-dir resumes. With every match done, the LLM is ranked.
 """
 
@@ -22,9 +24,10 @@ warnings.filterwarnings("ignore")
 
 from game_theory_agents.bedrock import routes  # noqa: E402
 from game_theory_agents.fortran import load_fortran  # noqa: E402
-from game_theory_agents.llm_entry import SELF, load_matches, play_entry, rank_entry, read_jsonl  # noqa: E402
-from game_theory_agents.prompts import STYLES  # noqa: E402
+from game_theory_agents.llm_entry import SELF, bootstrap_rank, load_matches, play_entry, rank_entry, read_jsonl  # noqa: E402
+from game_theory_agents.prompts import LAYOUTS, STYLES  # noqa: E402
 from game_theory_agents.second_tournament import LENGTHS, run_second_tournament  # noqa: E402
+from game_theory_agents.vllm_client import VLLMClient  # noqa: E402
 
 FULL_ENTRY_MATCHES = (63 + 1) * len(LENGTHS)  # 63 originals + self-play
 FULL_ENTRY_MOVES = sum(LENGTHS) * (63 + 2)  # 63 originals + self-play (LLM on both sides)
@@ -37,7 +40,7 @@ def summarize(matches: list[dict], run_dir: Path, args) -> dict:
     cost = sum(c["usd"] for c in calls)
     latencies = [c["ms"] for c in calls]
     summary = {
-        "model": args.model, "style": args.style, "temperature": args.temperature,
+        "model": args.model, "style": args.style, "layout": args.layout, "temperature": args.temperature,
         "matches": len(matches), "moves": moves, "api_calls": len(calls),
         "invalid": sum(c["action"] is None for c in calls),
         "input_tokens": sum(c["in"] for c in calls), "output_tokens": sum(c["out"] for c in calls),
@@ -62,7 +65,9 @@ def summarize(matches: list[dict], run_dir: Path, args) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-dir", type=Path, required=True, help="where results go; reuse it to resume")
-    parser.add_argument("--model", choices=["haiku", "sonnet"], default="haiku")
+    parser.add_argument("--model", default="haiku", help="haiku or sonnet (Bedrock), or the model name on --vllm-url")
+    parser.add_argument("--vllm-url", help="use our own vLLM server instead of Bedrock")
+    parser.add_argument("--layout", choices=LAYOUTS, default="original", help="prompt layout (see prompts.py)")
     parser.add_argument("--style", choices=sorted(STYLES), default="neutral")
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--opponents", nargs="+", help=f"original names and/or '{SELF}'; default: all + {SELF}")
@@ -72,10 +77,10 @@ def main() -> int:
     args = parser.parse_args()
 
     opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
-    backend = routes(args.model)
+    backend = VLLMClient(args.vllm_url, args.model) if args.vllm_url else routes(args.model)
     t0 = time.time()
     failed = play_entry(backend, args.run_dir, opponents, args.style, args.temperature, args.workers,
-                        tuple(args.lengths))
+                        tuple(args.lengths), args.layout)
     print(f"session wall time {time.time() - t0:.0f}s, failed matches {failed}", file=sys.stderr)
 
     matches = load_matches(args.run_dir)
@@ -86,8 +91,10 @@ def main() -> int:
         ranking = rank_entry(matches, run_second_tournament(seed=args.seed))
         place = [name for name, _ in ranking].index("LLM") + 1
         summary["rank"], summary["ranking"] = place, ranking
+        summary.update(bootstrap_rank(matches, ranking))
         print(f"\nLLM ranks {place} of {len(ranking)}; top 5: "
               + ", ".join(f"{n} {s:.3f}" for n, s in ranking[:5]))
+        print(f"95% range from resampling games: rank {summary['rank_ci95']}, score {summary['score_ci95']}")
     (args.run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     return 1 if failed else 0  # non-zero makes the server restart and resume
 

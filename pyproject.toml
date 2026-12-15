@@ -10,6 +10,7 @@ dependencies = [
     "axelrod>=4.14.0",
     "axelrod-fortran>=0.4.8",
     "boto3[crt]>=1.44.23",
+    "urllib3>=2.5",
 ]
 
 [build-system]
