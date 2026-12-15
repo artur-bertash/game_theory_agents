@@ -43,13 +43,13 @@ class Quantized:
     def __enter__(self):
         for name, bits in self.plan.items():
             w = self.layers[name].weight
-            self.saved[name] = w.data.clone()
+            self.saved[name] = w.data.to("cpu", copy=True)  # two copies of an 8B model do not fit on a 24 GB GPU
             w.data = quantize_weight(w.data, bits)
         return self
 
     def __exit__(self, *exc):
         for name, w in self.saved.items():
-            self.layers[name].weight.data = w
+            self.layers[name].weight.data = w.to(self.layers[name].weight.device)
         self.saved = {}
 
 

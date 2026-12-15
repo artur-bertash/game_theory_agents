@@ -58,6 +58,7 @@ def main() -> int:
     parser.add_argument("--calib", type=int, default=128)
     parser.add_argument("--test", type=int, default=512)
     parser.add_argument("--keep", type=int, nargs="+", default=[2, 4], help="blocks kept at 8 bits")
+    parser.add_argument("--randoms", type=int, default=3, help="random block choices to compare against")
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", type=Path, required=True)
@@ -112,7 +113,7 @@ def main() -> int:
     out["mixed"] = []
     for k in args.keep:
         choices = {"sensitive": by_sensitivity[:k], "first_last": list(range(k // 2)) + list(range(n_blocks - (k - k // 2), n_blocks))}
-        for r in range(3):
+        for r in range(args.randoms):
             choices[f"random{r}"] = rng.sample(range(n_blocks), k)
         for label, blocks in choices.items():
             plan = mixed_plan(model, [n for n in layers if block_of[n] in blocks])

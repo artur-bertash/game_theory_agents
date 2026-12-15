@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant.
+# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside.
 # Results go to results/gpu, copied to S3 every minute. Tournament runs and leans resume.
 set -uo pipefail
 cd /opt/gta || exit 1
@@ -110,6 +110,16 @@ quant) # full tournaments at 16, 8 and 4 bits, $REPEATS each, then the same-situ
     stop_server
   done
   ;;
+inside) # which layers carry the decision, on the situations the 16-bit model itself met (from a finished quant session)
+  M=Qwen/Qwen3-8B SRC=$OUT/quant/bf16-r1 I=$OUT/inside
+  [ -s $SRC/matches.jsonl ] || { echo "no $SRC: run the quant session first"; exit 1; }
+  mkdir -p $I
+  research() { uv run --frozen --group research python "$@"; }
+  step mixed 4/8-bit; research scripts/decision_quant.py --model $M --run-dir $SRC --calib 128 --test 512 --keep 2 4 8 --randoms 8 --batch 16 --out $I/quant.json
+  step probe; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas -0.5 -0.3 -0.1 0 0.1 0.2 0.3 0.5 --out $I/probe.json
+  step steering controls; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas 0.2 0.3 0.5 --controls 20 --out $I/controls.json
+  ;;
+
 *) echo "unknown session $1"; exit 1 ;;
 esac
 step finished
