@@ -34,6 +34,18 @@ variable "max_hours" {
   default     = 6
 }
 
+variable "zone" {
+  description = "availability zone, e.g. us-east-2b (L4 servers sell out per zone)"
+  type        = string
+  default     = null
+}
+
+variable "instance_type" {
+  description = "g6.2xlarge (8 vCPU, 32 GB RAM) or g6.xlarge (4 vCPU, 16 GB RAM); both 1x L4"
+  type        = string
+  default     = "g6.2xlarge"
+}
+
 data "aws_caller_identity" "me" {}
 
 data "aws_ssm_parameter" "ami" { # AWS image with NVIDIA drivers installed
@@ -49,7 +61,8 @@ module "server" { # S3 access only: the model runs on the server, no Bedrock
   name          = "game-theory-gpu"
   description   = "No inbound; outbound HTTPS only (S3, Hugging Face, PyPI)"
   bucket        = local.bucket
-  instance_type = "g6.2xlarge" # 1x L4 (24 GB), 8 vCPU, 32 GB RAM, ~$0.98/h
+  instance_type = var.instance_type # 1x L4 (24 GB); g6.2xlarge is ~$0.98/h
+  zone          = var.zone
   ami           = data.aws_ssm_parameter.ami.insecure_value
   volume_gb     = 150 # three 8B model versions (~31 GB) + vLLM + Nsight reports
   user_data = templatefile("${path.module}/boot.sh", {

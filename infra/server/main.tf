@@ -11,6 +11,11 @@ variable "name" { type = string }
 variable "bucket" { type = string }
 variable "instance_type" { type = string }
 variable "ami" { type = string }
+variable "zone" {
+  description = "availability zone; null lets AWS pick"
+  type        = string
+  default     = null
+}
 variable "volume_gb" { type = number }
 variable "user_data" { type = string }
 variable "description" { type = string }
@@ -80,6 +85,7 @@ resource "aws_security_group" "this" {
 resource "aws_instance" "this" {
   ami                                  = var.ami
   instance_type                        = var.instance_type
+  availability_zone                    = var.zone
   iam_instance_profile                 = aws_iam_instance_profile.this.name
   vpc_security_group_ids               = [aws_security_group.this.id]
   associate_public_ip_address          = true
@@ -97,6 +103,9 @@ resource "aws_instance" "this" {
   }
   tags = { Name = var.name }
 
+  timeouts {
+    create = "3m" # a sold-out zone is retried silently until this expires
+  }
   lifecycle {
     ignore_changes = [ami] # a new AMI release must not replace a running server
   }
