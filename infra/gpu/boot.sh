@@ -15,7 +15,7 @@ uv sync --frozen
 # vLLM in its own environment: it is only the server, our code talks to it over HTTP
 uv venv /opt/vllm --python 3.12
 uv pip install --python /opt/vllm/bin/python vllm==0.35.0
-nvidia-smi
+/opt/vllm/bin/python -c 'import torch; assert torch.cuda.is_available(), "vLLM cannot see the GPU"'
 
 trap - ERR
 BUCKET=${bucket} REPEATS=${repeats} bash infra/gpu/session.sh ${session} > /var/log/session.log 2>&1 || true

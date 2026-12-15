@@ -24,7 +24,7 @@ warnings.filterwarnings("ignore")
 
 from game_theory_agents.bedrock import routes  # noqa: E402
 from game_theory_agents.fortran import load_fortran  # noqa: E402
-from game_theory_agents.llm_entry import SELF, bootstrap_rank, load_matches, play_entry, rank_entry, read_jsonl  # noqa: E402
+from game_theory_agents.llm_entry import SELF, load_matches, play_entry, rank_entry, read_jsonl  # noqa: E402
 from game_theory_agents.prompts import LAYOUTS, STYLES  # noqa: E402
 from game_theory_agents.second_tournament import LENGTHS, run_second_tournament  # noqa: E402
 from game_theory_agents.vllm_client import VLLMClient  # noqa: E402
@@ -79,13 +79,26 @@ def main() -> int:
 
     opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
     backend = VLLMClient(args.vllm_url, args.model) if args.vllm_url else routes(args.model)
+    before = backend.counters() if args.vllm_url else None
     t0 = time.time()
     failed = play_entry(backend, args.run_dir, opponents, args.style, args.temperature, args.workers,
                         tuple(args.lengths), args.layout)
-    print(f"session wall time {time.time() - t0:.0f}s, failed matches {failed}", file=sys.stderr)
+    wall = time.time() - t0
+    print(f"session wall time {wall:.0f}s, failed matches {failed}", file=sys.stderr)
 
     matches = load_matches(args.run_dir)
     summary = summarize(matches, args.run_dir, args)
+    # speed of this session only (a resumed run dir also holds earlier sessions' calls)
+    calls_now = sum(c["t"] >= t0 for c in read_jsonl(args.run_dir / "moves.jsonl"))
+    summary.update(workers=args.workers, wall_s=round(wall, 1), session_calls=calls_now,
+                   calls_per_s=round(calls_now / wall, 2) if wall else None)
+    if before is not None:  # vLLM: how much of the prompts the cache reused, and requests pushed out for memory
+        delta = {k: v - before[k] for k, v in backend.counters().items()}
+        summary["prefix_cache_hit_rate"] = (delta["prefix_cache_hits"] / delta["prefix_cache_queries"]
+                                            if delta["prefix_cache_queries"] else None)
+        summary["preemptions"] = delta["num_preemptions"]
+    print(f"speed: {summary['calls_per_s']} calls/s over {wall:.0f}s "
+          f"(cache hit rate {summary.get('prefix_cache_hit_rate')}, preemptions {summary.get('preemptions')})")
     if args.skip_rank:
         print("not ranked (--skip-rank)")
     elif len(matches) < FULL_ENTRY_MATCHES:  # skip the few-minute originals tournament until it can be used
@@ -94,10 +107,8 @@ def main() -> int:
         ranking = rank_entry(matches, run_second_tournament(seed=args.seed))
         place = [name for name, _ in ranking].index("LLM") + 1
         summary["rank"], summary["ranking"] = place, ranking
-        summary.update(bootstrap_rank(matches, ranking))
         print(f"\nLLM ranks {place} of {len(ranking)}; top 5: "
               + ", ".join(f"{n} {s:.3f}" for n, s in ranking[:5]))
-        print(f"95% range from resampling games: rank {summary['rank_ci95']}, score {summary['score_ci95']}")
     (args.run_dir / "summary.json").write_text(json.dumps(summary, indent=2))
     return 1 if failed else 0  # non-zero makes the server restart and resume
 

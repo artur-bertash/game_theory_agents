@@ -74,13 +74,8 @@ LAYOUTS = ("original", "append")
 
 def build_prompt(my_history: list[axl.Action], their_history: list[axl.Action], style: PromptStyle = NEUTRAL,
                  layout: str = "original") -> str:
-    """The message for one move. Same information in both layouts.
-
-    "original" (used for every Bedrock run) puts the round number first, so two
-    consecutive prompts share nothing after the system prompt. "append" lists one
-    line per past round with the round number last, so each prompt starts with the
-    previous one and a server's prefix cache can reuse nearly all of it.
-    """
+    """The message for one move. "original" is used for every Bedrock run; "append" has the same information
+    but each prompt extends the previous one, so a server's prefix cache can reuse it (longer prompts, though)."""
     if layout == "append":
         return _append_prompt(my_history, their_history, style)
     n = len(my_history)
