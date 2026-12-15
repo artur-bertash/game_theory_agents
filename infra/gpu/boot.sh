@@ -7,7 +7,7 @@ export HOME=/root HF_HOME=/opt/hf
 dnf install -y git make gcc-gfortran tar gzip
 curl -LsSf https://astral.sh/uv/0.13.5/install.sh | env UV_INSTALL_DIR=/usr/local/bin sh
 mkdir -p /opt/gta && cd /opt/gta
-aws s3 cp s3://${bucket}/code.tgz - | tar xz
+aws s3 cp s3://${bucket}/code-gpu.tgz - | tar xz # own copy, so CPU and GPU runs never share code
 aws s3 sync s3://${bucket}/results/gpu results/gpu
 make fortran
 echo /opt/gta/third_party/TourExec/bin > /etc/ld.so.conf.d/tourexec.conf && ldconfig
