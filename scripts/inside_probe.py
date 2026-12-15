@@ -84,6 +84,9 @@ def main() -> int:
            "p_coop": float(torch.sigmoid(m).mean()),
            "p_coop_after_D": float(torch.sigmoid(m[is_d]).mean()), "p_coop_after_C": float(torch.sigmoid(m[~is_d]).mean())}
     out["probe_r2"] = [ridge_r2(h[:half, i], m[:half], h[half:, i], m[half:]) for i in range(n_layers)]
+    # baseline: how much of the margin the opponent's last move alone explains
+    last = is_d.float().unsqueeze(1)
+    out["probe_r2_last_move_only"] = ridge_r2(last[:half], m[:half], last[half:], m[half:], lam=1e-3)
     # "they just defected" direction from the first half; hidden_states[i + 1] is block i's output
     directions = [h[:half][is_d[:half], i].mean(0) - h[:half][~is_d[:half], i].mean(0) for i in range(n_layers)]
     norms = h[:half].norm(dim=-1).mean(0)
@@ -94,23 +97,36 @@ def main() -> int:
     out["steering"] = {}
     for layer in sorted({best, n_layers // 3, n_layers // 2, 2 * n_layers // 3}):
         unit = directions[layer] / directions[layer].norm()
-        curve = []
+        curve, masses = [], []
         for alpha in args.alphas:  # alpha in units of the layer's mean hidden-state norm
+            mass = []
             with Steer(model, layer - 1, alpha * norms[layer] * unit):
-                curve.append(float(torch.sigmoid(margins(model, tok, test)).mean()))
-        out["steering"][layer] = dict(zip(map(str, args.alphas), curve))
-        print(f"steer block output {layer}: P(coop) {[round(c, 3) for c in curve]}", file=sys.stderr)
+                curve.append(float(torch.sigmoid(margins(model, tok, test, mass=mass)).mean()))
+            masses.append(sum(mass) / len(mass))  # < ~0.9 means the model is broken, not steered
+        out["steering"][layer] = {str(a): {"p_coop": c, "mass_on_choices": w} for a, c, w in zip(args.alphas, curve, masses)}
+        print(f"steer block output {layer}: P(coop) {[round(c, 3) for c in curve]} mass {[round(w, 3) for w in masses]}", file=sys.stderr)
 
     with Quantized(model, mixed_plan(model, [])):
         m4, h4 = margins(model, tok, test, hidden=True)
     err = h4 - h[half:]
     along = []
+    g = torch.Generator().manual_seed(args.seed)
+    first = h[:half]
     for i in range(1, n_layers):
         unit = directions[i] / directions[i].norm()
-        rand = torch.randn(32, unit.numel(), generator=torch.Generator().manual_seed(i))
+        rand = torch.randn(32, unit.numel(), generator=g)
         rand = rand / rand.norm(dim=1, keepdim=True)
+        # data-like null: mean difference between two random halves of the same situations.
+        # Lives in the same high-variance subspace as real directions, so it is the fair baseline.
+        nulls = []
+        for _ in range(32):
+            perm = torch.randperm(half, generator=g)
+            d = first[perm[: half // 2], i].mean(0) - first[perm[half // 2:], i].mean(0)
+            nulls.append(d / d.norm())
+        nulls = torch.stack(nulls)
         along.append({"layer": i, "error_along_direction": float((err[:, i] @ unit).abs().mean()),
                       "error_along_random": float((err[:, i] @ rand.T).abs().mean()),
+                      "error_along_split_null": float((err[:, i] @ nulls.T).abs().mean()),
                       "error_norm": float(err[:, i].norm(dim=-1).mean())})
     out["int4_error"] = along
     out["int4_margin_change"] = float((m4 - m[half:]).abs().mean())
