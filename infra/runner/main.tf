@@ -1,4 +1,4 @@
-# One small CPU server that runs the LLM tournament entry unattended, then terminates itself.
+# One small CPU server that runs the LLM tournament entry on Bedrock unattended, then deletes itself.
 terraform {
   required_providers {
     aws = { source = "hashicorp/aws" }
@@ -31,100 +31,53 @@ locals {
   haiku   = "anthropic.claude-haiku-4-5-20251001-v1:0"
 }
 
-resource "aws_iam_role" "runner" {
-  name = "game-theory-runner"
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [{
-      Effect    = "Allow"
-      Action    = "sts:AssumeRole"
-      Principal = { Service = "ec2.amazonaws.com" }
-    }]
-  })
-}
-
-resource "aws_iam_role_policy" "runner" {
-  role = aws_iam_role.runner.id
-  policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Sid    = "InvokeHaikuOnly"
-        Effect = "Allow"
-        Action = "bedrock:InvokeModel"
-        Resource = [
-          "arn:aws:bedrock:us-east-2:${local.account}:inference-profile/us.${local.haiku}",
-          "arn:aws:bedrock:us-east-2:${local.account}:inference-profile/global.${local.haiku}",
-          "arn:aws:bedrock:*::foundation-model/${local.haiku}",
-        ]
-      },
-      {
-        Effect   = "Allow"
-        Action   = "s3:ListBucket"
-        Resource = "arn:aws:s3:::${local.bucket}"
-      },
-      {
-        Effect   = "Allow"
-        Action   = "s3:GetObject"
-        Resource = "arn:aws:s3:::${local.bucket}/*"
-      },
-      {
-        Effect   = "Allow"
-        Action   = "s3:PutObject"
-        Resource = "arn:aws:s3:::${local.bucket}/results/*"
-      },
+module "server" {
+  source        = "../server"
+  name          = "game-theory-runner"
+  description   = "No inbound; outbound HTTPS only"
+  bucket        = local.bucket
+  instance_type = "c7i-flex.large"
+  ami           = data.aws_ssm_parameter.ami.insecure_value
+  volume_gb     = 12
+  user_data     = templatefile("${path.module}/boot.sh", { bucket = local.bucket, entry_args = var.entry_args })
+  extra_statements = [{
+    Sid    = "InvokeHaikuOnly"
+    Effect = "Allow"
+    Action = "bedrock:InvokeModel"
+    Resource = [
+      "arn:aws:bedrock:us-east-2:${local.account}:inference-profile/us.${local.haiku}",
+      "arn:aws:bedrock:us-east-2:${local.account}:inference-profile/global.${local.haiku}",
+      "arn:aws:bedrock:*::foundation-model/${local.haiku}",
     ]
-  })
+  }]
 }
 
-# Shell access through Session Manager: no SSH key, no open ports.
-resource "aws_iam_role_policy_attachment" "ssm" {
-  role       = aws_iam_role.runner.name
-  policy_arn = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
+# resources moved into the shared module; these keep the running server as it is
+moved {
+  from = aws_iam_role.runner
+  to   = module.server.aws_iam_role.this
 }
-
-resource "aws_iam_instance_profile" "runner" {
-  name = "game-theory-runner"
-  role = aws_iam_role.runner.name
+moved {
+  from = aws_iam_role_policy.runner
+  to   = module.server.aws_iam_role_policy.this
 }
-
-resource "aws_security_group" "runner" {
-  name        = "game-theory-runner"
-  description = "No inbound; outbound HTTPS only"
-  egress {
-    from_port   = 443
-    to_port     = 443
-    protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
+moved {
+  from = aws_iam_role_policy_attachment.ssm
+  to   = module.server.aws_iam_role_policy_attachment.ssm
 }
-
-resource "aws_instance" "runner" {
-  ami                                  = data.aws_ssm_parameter.ami.insecure_value
-  instance_type                        = "c7i-flex.large"
-  iam_instance_profile                 = aws_iam_instance_profile.runner.name
-  vpc_security_group_ids               = [aws_security_group.runner.id]
-  associate_public_ip_address          = true
-  instance_initiated_shutdown_behavior = "terminate" # shutting down deletes the server, ending billing
-  user_data                            = templatefile("${path.module}/boot.sh", { bucket = local.bucket, entry_args = var.entry_args })
-  user_data_replace_on_change          = true # boot.sh only runs on first boot, so new settings need a new server
-
-  metadata_options {
-    http_tokens = "required"
-  }
-  root_block_device {
-    volume_size = 12
-    volume_type = "gp3"
-    encrypted   = true
-  }
-  tags = { Name = "game-theory-runner" }
-
-  lifecycle {
-    ignore_changes = [ami] # a new AMI release must not replace a running server
-  }
-  depends_on = [aws_iam_role_policy.runner]
+moved {
+  from = aws_iam_instance_profile.runner
+  to   = module.server.aws_iam_instance_profile.this
+}
+moved {
+  from = aws_security_group.runner
+  to   = module.server.aws_security_group.this
+}
+moved {
+  from = aws_instance.runner
+  to   = module.server.aws_instance.this
 }
 
 output "instance_id" {
-  value = aws_instance.runner.id
+  value = module.server.instance_id
 }
