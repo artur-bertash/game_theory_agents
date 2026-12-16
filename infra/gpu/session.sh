@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside.
+# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside | awq.
 # Results go to results/gpu, copied to S3 every minute. Tournament runs and leans resume.
 set -uo pipefail
 cd /opt/gta || exit 1
@@ -125,6 +125,21 @@ inside) # which layers carry the decision, on the situations the 16-bit model it
   step mixed 4/8-bit; research scripts/decision_quant.py --model $M --run-dir $SRC --calib 128 --test 512 --keep 2 4 8 --randoms 8 --batch 16 --out $I/quant.json
   step probe; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas -0.5 -0.3 -0.1 0 0.1 0.2 0.3 0.5 --out $I/probe.json
   step steering controls; research scripts/inside_probe.py --model $M --run-dir $SRC --n 400 --layers 18 24 --alphas 0.3 0.5 --controls 20 --out $I/controls.json
+  ;;
+
+awq) # why does Qwen's AWQ release shift decisions when plain 4-bit rounding does not? And does a smaller model shift too?
+  SRC=$OUT/quant/bf16-r1
+  [ -s $SRC/matches.jsonl ] || { echo "no $SRC: run the quant session first"; exit 1; }
+  step awq weights in PyTorch
+  uv run --frozen --group research python scripts/awq_check.py --model Qwen/Qwen3-8B --awq Qwen/Qwen3-8B-AWQ --leans $OUT/quant/leans --out $OUT/inside/awq.json
+  for spec in bf16:Qwen/Qwen3-4B int4:Qwen/Qwen3-4B-AWQ; do
+    tag=${spec%%:*} M=${spec#*:}
+    serve "4b-$tag" "$M" || continue
+    step "4b $tag"; sampling_ok "$M" "4b-$tag" || { stop_server; continue; }
+    leans measure --from $SRC --vllm-url $URL --model "$M" --out "$OUT/quant-4b/leans/$tag.jsonl"
+    [ "$tag" = bf16 ] && leans measure --from $SRC --vllm-url $URL --model "$M" --out $OUT/quant-4b/leans/bf16-again.jsonl
+    stop_server
+  done
   ;;
 
 *) echo "unknown session $1"; exit 1 ;;
