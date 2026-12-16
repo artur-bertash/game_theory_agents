@@ -117,6 +117,11 @@ inside) # which layers carry the decision, on the situations the 16-bit model it
   [ -s $SRC/matches.jsonl ] || { echo "no $SRC: run the quant session first"; exit 1; }
   mkdir -p $I
   research() { uv run --frozen --group research python "$@"; }
+  # Qwen's 4-bit release also computes in float16, the original in bfloat16: is that alone enough to change choices?
+  if serve fp16 $M --dtype float16; then
+    step float16 control; leans measure --from $SRC --vllm-url $URL --model $M --out $OUT/quant/leans/fp16.jsonl
+    stop_server
+  fi
   step mixed 4/8-bit; research scripts/decision_quant.py --model $M --run-dir $SRC --calib 128 --test 512 --keep 2 4 8 --randoms 8 --batch 16 --out $I/quant.json
   step probe; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas -0.5 -0.3 -0.1 0 0.1 0.2 0.3 0.5 --out $I/probe.json
   step steering controls; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas 0.2 0.3 0.5 --controls 20 --out $I/controls.json

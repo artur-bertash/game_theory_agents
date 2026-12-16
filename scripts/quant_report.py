@@ -66,7 +66,7 @@ def main() -> int:
                 se = np.sqrt(np.var(a, ddof=1) / len(a) + np.var(c, ddof=1) / len(c))
                 print(f"{v} - bf16 {key}: {np.mean(c) - np.mean(a):+.3f}  (t {(np.mean(c) - np.mean(a)) / se:+.1f})")
     leans = q / "leans"
-    for label, a, c in [("noise floor", "bf16", "bf16-again"), ("fp8", "bf16", "fp8"), ("int4", "bf16", "int4"),
+    for label, a, c in [("noise floor", "bf16", "bf16-again"), ("float16 control", "bf16", "fp16"), ("fp8", "bf16", "fp8"), ("int4", "bf16", "int4"),
                         ("fp8, append prompt", "bf16-append", "fp8-append"), ("int4, append prompt", "bf16-append", "int4-append"),
                         ("append prompt itself", "bf16", "bf16-append")]:
         if d := lean_diff(leans / f"{a}.jsonl", leans / f"{c}.jsonl", rng):
