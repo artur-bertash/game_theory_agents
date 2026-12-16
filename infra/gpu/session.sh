@@ -124,7 +124,7 @@ inside) # which layers carry the decision, on the situations the 16-bit model it
   fi
   step mixed 4/8-bit; research scripts/decision_quant.py --model $M --run-dir $SRC --calib 128 --test 512 --keep 2 4 8 --randoms 8 --batch 16 --out $I/quant.json
   step probe; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas -0.5 -0.3 -0.1 0 0.1 0.2 0.3 0.5 --out $I/probe.json
-  step steering controls; research scripts/inside_probe.py --model $M --run-dir $SRC --n 600 --alphas 0.2 0.3 0.5 --controls 20 --out $I/controls.json
+  step steering controls; research scripts/inside_probe.py --model $M --run-dir $SRC --n 400 --layers 18 24 --alphas 0.3 0.5 --controls 20 --out $I/controls.json
   ;;
 
 *) echo "unknown session $1"; exit 1 ;;
