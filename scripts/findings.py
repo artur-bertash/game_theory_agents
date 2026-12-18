@@ -67,6 +67,15 @@ def main() -> int:
         f = g / "inside" / f"{name}.json"
         if f.exists():
             out[f"inside_{name}"] = json.loads(f.read_text())
+    bench = g / "kernel" / "bench-v3.json"
+    if bench.exists():
+        b = json.loads(bench.read_text())
+        small = [r for r in b["rows"] if r["M"] <= 16]
+        out["kernel"] = {"gpu": b["gpu"], "copy_GBps": b["copy_GBps"],
+                         "speedup_vs_cublas_batch_le_16": [min(r["speedup_vs_cublas"] for r in small), max(r["speedup_vs_cublas"] for r in small)],
+                         "best_GBps": max(r["GBps_triton"] for r in b["rows"]),
+                         "speedup_vs_cublas_batch_4096": [r["speedup_vs_cublas"] for r in b["rows"] if r["M"] == 4096],
+                         "max_rel_err": max(r["max_rel_err"] for r in b["rows"])}
     costs = [json.loads(line) for line in open(g / "costs.jsonl")]
     out["gpu_usd"] = sum(c.get("usd", 0) for c in costs)
     out["haiku_usd"] = json.loads((R / "entry" / "haiku-neutral" / "summary.json").read_text())["cost_usd"]
