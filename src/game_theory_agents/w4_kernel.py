@@ -1,0 +1,79 @@
+"""A 4-bit-weight matrix multiply in Triton: y = x @ dequant(W), with W stored as packed 4-bit integers.
+
+The weights never exist in 16 bits in GPU memory: each tile is unpacked and rescaled in registers right
+before the multiply, so the kernel reads 4x fewer weight bytes than a 16-bit matmul. That matters when
+the GPU waits on memory (small batches, i.e. decoding); with big batches it waits on arithmetic instead.
+
+Layout (asymmetric, per group of `group` input rows, the scheme of src/game_theory_agents/quant.py):
+    qweight (K // 8, N) int32: input row k sits in nibble k % 8 of row k // 8
+    scales, zeros (K // group, N) float16:  W[k, n] = (q[k, n] - zeros[k // group, n]) * scales[k // group, n]
+"""
+
+import torch
+
+GROUP = 128
+
+
+def pack(w: torch.Tensor, group: int = GROUP):
+    """Quantize a (K, N) weight to 4 bits per group of input rows. Returns qweight, scales, zeros."""
+    k, n = w.shape
+    g = w.float().reshape(k // group, group, n)
+    lo, hi = g.amin(1, keepdim=True), g.amax(1, keepdim=True)
+    scale = (hi - lo).clamp(min=1e-8) / 15
+    zero = torch.round(-lo / scale)
+    q = torch.clamp(torch.round(g / scale) + zero, 0, 15).to(torch.int64).reshape(k // 8, 8, n)
+    packed = sum(q[:, i] << (4 * i) for i in range(8))
+    packed = torch.where(packed >= 2**31, packed - 2**32, packed).to(torch.int32)
+    return packed, scale.squeeze(1).half(), zero.squeeze(1).half()
+
+
+def dequantize(qweight, scales, zeros, group: int = GROUP) -> torch.Tensor:
+    """The (K, N) float16 weight the kernel multiplies by (reference for tests and the PyTorch baseline)."""
+    wide = qweight.to(torch.int64) & 0xFFFFFFFF
+    q = torch.stack([(wide >> (4 * i)) & 15 for i in range(8)], dim=1).reshape(-1, qweight.shape[1])
+    return ((q.half() - zeros.repeat_interleave(group, 0)) * scales.repeat_interleave(group, 0)).half()
+
+
+try:
+    import triton
+    import triton.language as tl
+
+    @triton.autotune(
+        configs=[triton.Config({"BM": bm, "BN": bn, "BK": bk}, num_warps=w, num_stages=s)
+                 for bm, bn, bk, w, s in [(16, 64, 64, 4, 4), (16, 128, 64, 4, 4), (32, 64, 64, 4, 4),
+                                          (64, 64, 64, 4, 3), (64, 128, 64, 8, 3), (128, 128, 32, 8, 3),
+                                          (128, 64, 64, 4, 3)]],
+        key=["M", "N", "K"])
+    @triton.jit
+    def _w4_matmul(x_ptr, q_ptr, s_ptr, z_ptr, y_ptr, M, N, K,
+                   sxm, sxk, sqk, sqn, ssg, ssn, sym, syn,
+                   GROUP: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
+        pid_m, pid_n = tl.program_id(0), tl.program_id(1)
+        rm = pid_m * BM + tl.arange(0, BM)
+        rn = pid_n * BN + tl.arange(0, BN)
+        acc = tl.zeros((BM, BN), dtype=tl.float32)
+        for k0 in range(0, K, BK):
+            rk = k0 + tl.arange(0, BK)
+            x = tl.load(x_ptr + rm[:, None] * sxm + rk[None, :] * sxk, mask=rm[:, None] < M, other=0.0)
+            packed = tl.load(q_ptr + (rk // 8)[:, None] * sqk + rn[None, :] * sqn, mask=rn[None, :] < N, other=0)
+            q = (packed >> ((rk % 8) * 4)[:, None]) & 0xF  # unpack in registers
+            g = rk // GROUP
+            s = tl.load(s_ptr + g[:, None] * ssg + rn[None, :] * ssn, mask=rn[None, :] < N, other=0.0)
+            z = tl.load(z_ptr + g[:, None] * ssg + rn[None, :] * ssn, mask=rn[None, :] < N, other=0.0)
+            w = ((q.to(tl.float16) - z) * s).to(tl.float16)
+            acc += tl.dot(x, w)
+        tl.store(y_ptr + rm[:, None] * sym + rn[None, :] * syn, acc.to(tl.float16),
+                 mask=(rm[:, None] < M) & (rn[None, :] < N))
+
+    def w4_matmul(x: torch.Tensor, qweight, scales, zeros, group: int = GROUP) -> torch.Tensor:
+        """x (M, K) float16 @ dequant(qweight) -> (M, N) float16."""
+        m, k = x.shape
+        n = qweight.shape[1]
+        assert k % group == 0 and qweight.shape[0] * 8 == k
+        y = torch.empty((m, n), device=x.device, dtype=torch.float16)
+        grid = lambda meta: (triton.cdiv(m, meta["BM"]), triton.cdiv(n, meta["BN"]))  # noqa: E731
+        _w4_matmul[grid](x, qweight, scales, zeros, y, m, n, k, *x.stride(), *qweight.stride(),
+                         *scales.stride(), *y.stride(), GROUP=group)
+        return y
+except ImportError:  # no Triton (e.g. macOS): pack/dequantize still work
+    w4_matmul = None

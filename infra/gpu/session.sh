@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside | awq.
+# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside | awq | kernel.
 # Results go to results/gpu, copied to S3 every minute. Tournament runs and leans resume.
 set -uo pipefail
 cd /opt/gta || exit 1
@@ -140,6 +140,14 @@ awq) # why does Qwen's AWQ release shift decisions when plain 4-bit rounding doe
     [ "$tag" = bf16 ] && leans measure --from $SRC --vllm-url $URL --model "$M" --out $OUT/quant-4b/leans/bf16-again.jsonl
     stop_server
   done
+  ;;
+
+kernel) # the Triton 4-bit matmul: exact? faster than cuBLAS 16-bit and than dequantize-then-matmul? Where does the time go?
+  research() { uv run --frozen --group research "$@"; }
+  step kernel tests; research python -m pytest -q tests/test_w4_kernel.py || exit 1
+  step kernel bench; research python scripts/kernel_bench.py --out $OUT/kernel/bench.json
+  NSYS=$(command -v nsys || ls /opt/nvidia/nsight-systems*/bin/nsys 2> /dev/null | head -1)
+  [ -n "$NSYS" ] && { step kernel profile; research "$NSYS" profile -o $OUT/kernel/bench --force-overwrite true python scripts/kernel_bench.py --batches 1 64 1024 --out $OUT/kernel/bench-prof.json; }
   ;;
 
 *) echo "unknown session $1"; exit 1 ;;

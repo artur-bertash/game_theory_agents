@@ -15,11 +15,11 @@ provider "aws" {
 }
 
 variable "session" {
-  description = "smoke (tiny model check), ladder (speed steps + Nsight), quant (16/8/4-bit tournaments + leans) or inside (layer sensitivity, mixed 4/8-bit, probe, steering; needs a finished quant) or awq (why the AWQ release differs; also 4B)"
+  description = "smoke (tiny model check), ladder (speed steps + Nsight), quant (16/8/4-bit tournaments + leans) or inside (layer sensitivity, mixed 4/8-bit, probe, steering; needs a finished quant) or awq (why the AWQ release differs; also 4B) or kernel (Triton 4-bit matmul bench)"
   type        = string
   validation {
-    condition     = contains(["smoke", "ladder", "quant", "inside", "awq"], var.session)
-    error_message = "session must be smoke, ladder, quant, inside or awq"
+    condition     = contains(["smoke", "ladder", "quant", "inside", "awq", "kernel"], var.session)
+    error_message = "session must be smoke, ladder, quant, inside, awq or kernel"
   }
 }
 
