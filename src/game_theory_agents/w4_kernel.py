@@ -43,10 +43,12 @@ try:
     # K loop into SPLIT_K parts run in parallel, each adding its partial sum into a float32 output.
     def _configs():
         out = []
-        for bm, bn, bk, w, st, sk in [(16, 32, 128, 4, 4, 4), (16, 64, 128, 4, 4, 4), (16, 64, 128, 4, 4, 8),
-                                      (16, 128, 128, 4, 4, 2), (16, 64, 256, 4, 3, 4), (16, 32, 256, 4, 3, 8),
-                                      (32, 64, 128, 4, 4, 2), (64, 64, 64, 4, 3, 1), (64, 128, 64, 8, 3, 1),
-                                      (128, 128, 32, 8, 3, 1), (128, 64, 64, 4, 3, 1), (128, 256, 64, 8, 3, 1)]:
+        # BK <= GROUP and divides it, so one tile of K rows shares a single row of scales and zeros
+        for bm, bn, bk, w, st, sk in [(16, 32, 128, 4, 4, 1), (16, 64, 128, 4, 4, 1), (16, 128, 128, 4, 3, 1),
+                                      (16, 64, 128, 4, 4, 2), (16, 64, 128, 4, 4, 4), (16, 32, 128, 4, 4, 4),
+                                      (16, 128, 64, 4, 4, 2), (32, 64, 128, 4, 4, 2), (64, 64, 64, 4, 3, 1),
+                                      (64, 128, 64, 8, 3, 1), (128, 128, 32, 8, 3, 1), (128, 64, 64, 4, 3, 1),
+                                      (128, 256, 64, 8, 3, 1), (128, 128, 64, 8, 3, 1)]:
             out.append(triton.Config({"BM": bm, "BN": bn, "BK": bk, "SPLIT_K": sk}, num_warps=w, num_stages=st))
         return out
 
@@ -59,15 +61,19 @@ try:
         rm = pid_m * BM + tl.arange(0, BM)
         rn = pid_n * BN + tl.arange(0, BN)
         acc = tl.zeros((BM, BN), dtype=tl.float32)
+        shifts = tl.arange(0, 8) * 4
         for k0 in range(pid_k * BK, K, BK * SPLIT_K):
             rk = k0 + tl.arange(0, BK)
             x = tl.load(x_ptr + rm[:, None] * sxm + rk[None, :] * sxk, mask=rm[:, None] < M, other=0.0)
-            packed = tl.load(q_ptr + (rk // 8)[:, None] * sqk + rn[None, :] * sqn, mask=rn[None, :] < N, other=0)
-            q = (packed >> ((rk % 8) * 4)[:, None]) & 0xF  # unpack in registers
-            g = rk // GROUP
-            s = tl.load(s_ptr + g[:, None] * ssg + rn[None, :] * ssn, mask=rn[None, :] < N, other=0.0)
-            z = tl.load(z_ptr + g[:, None] * ssg + rn[None, :] * ssn, mask=rn[None, :] < N, other=0.0)
-            w = ((q.to(tl.float16) - z) * s).to(tl.float16)
+            # each packed int32 is read once, as a (BK // 8, BN) tile, and unpacked in registers:
+            # row 8i + j of the tile is nibble j of packed row i
+            rp = k0 // 8 + tl.arange(0, BK // 8)
+            packed = tl.load(q_ptr + rp[:, None] * sqk + rn[None, :] * sqn, mask=rn[None, :] < N, other=0)
+            q = tl.reshape((packed[:, None, :] >> shifts[None, :, None]) & 0xF, (BK, BN))
+            g = k0 // GROUP
+            s = tl.load(s_ptr + g * ssg + rn * ssn, mask=rn < N, other=0.0)
+            z = tl.load(z_ptr + g * ssg + rn * ssn, mask=rn < N, other=0.0)
+            w = (q.to(tl.float16) * s[None, :] - (z * s)[None, :]).to(tl.float16)
             acc += tl.dot(x, w)
         ptrs = y_ptr + rm[:, None] * sym + rn[None, :] * syn
         mask = (rm[:, None] < M) & (rn[None, :] < N)
@@ -80,7 +86,7 @@ try:
         """x (M, K) float16 @ dequant(qweight) -> (M, N) float16."""
         m, k = x.shape
         n = qweight.shape[1]
-        assert k % group == 0 and qweight.shape[0] * 8 == k
+        assert k % group == 0 and qweight.shape[0] * 8 == k and group % 128 == 0
         y = torch.zeros((m, n), device=x.device, dtype=torch.float32)
         grid = lambda meta: (triton.cdiv(m, meta["BM"]), triton.cdiv(n, meta["BN"]), meta["SPLIT_K"])  # noqa: E731
         _w4_matmul[grid](x, qweight, scales, zeros, y, m, n, k, *x.stride(), *qweight.stride(),
