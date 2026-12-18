@@ -60,6 +60,9 @@ def main() -> int:
     rep = g / "quant" / "report.json"
     if rep.exists():
         out["same_situations"] = json.loads(rep.read_text())["same_situations"]
+    rep4 = g / "quant-4b" / "report.json"
+    if rep4.exists():
+        out["same_situations_4b"] = json.loads(rep4.read_text())["same_situations"]
     for name in ("quant", "probe", "controls", "awq"):
         f = g / "inside" / f"{name}.json"
         if f.exists():
