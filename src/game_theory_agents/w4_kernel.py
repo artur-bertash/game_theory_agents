@@ -38,21 +38,28 @@ try:
     import triton
     import triton.language as tl
 
-    @triton.autotune(
-        configs=[triton.Config({"BM": bm, "BN": bn, "BK": bk}, num_warps=w, num_stages=s)
-                 for bm, bn, bk, w, s in [(16, 64, 64, 4, 4), (16, 128, 64, 4, 4), (32, 64, 64, 4, 4),
-                                          (64, 64, 64, 4, 3), (64, 128, 64, 8, 3), (128, 128, 32, 8, 3),
-                                          (128, 64, 64, 4, 3)]],
-        key=["M", "N", "K"])
+    # Small batches are limited by memory reads, and an (M, N) grid alone launches too few blocks to keep
+    # every memory channel busy (N=4096 with BN=64 is 64 blocks on a 58-SM L4). Split-K also cuts the
+    # K loop into SPLIT_K parts run in parallel, each adding its partial sum into a float32 output.
+    def _configs():
+        out = []
+        for bm, bn, bk, w, st, sk in [(16, 32, 128, 4, 4, 4), (16, 64, 128, 4, 4, 4), (16, 64, 128, 4, 4, 8),
+                                      (16, 128, 128, 4, 4, 2), (16, 64, 256, 4, 3, 4), (16, 32, 256, 4, 3, 8),
+                                      (32, 64, 128, 4, 4, 2), (64, 64, 64, 4, 3, 1), (64, 128, 64, 8, 3, 1),
+                                      (128, 128, 32, 8, 3, 1), (128, 64, 64, 4, 3, 1), (128, 256, 64, 8, 3, 1)]:
+            out.append(triton.Config({"BM": bm, "BN": bn, "BK": bk, "SPLIT_K": sk}, num_warps=w, num_stages=st))
+        return out
+
+    @triton.autotune(configs=_configs(), key=["M", "N", "K"], reset_to_zero=["y_ptr"])
     @triton.jit
     def _w4_matmul(x_ptr, q_ptr, s_ptr, z_ptr, y_ptr, M, N, K,
                    sxm, sxk, sqk, sqn, ssg, ssn, sym, syn,
-                   GROUP: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr):
-        pid_m, pid_n = tl.program_id(0), tl.program_id(1)
+                   GROUP: tl.constexpr, BM: tl.constexpr, BN: tl.constexpr, BK: tl.constexpr, SPLIT_K: tl.constexpr):
+        pid_m, pid_n, pid_k = tl.program_id(0), tl.program_id(1), tl.program_id(2)
         rm = pid_m * BM + tl.arange(0, BM)
         rn = pid_n * BN + tl.arange(0, BN)
         acc = tl.zeros((BM, BN), dtype=tl.float32)
-        for k0 in range(0, K, BK):
+        for k0 in range(pid_k * BK, K, BK * SPLIT_K):
             rk = k0 + tl.arange(0, BK)
             x = tl.load(x_ptr + rm[:, None] * sxm + rk[None, :] * sxk, mask=rm[:, None] < M, other=0.0)
             packed = tl.load(q_ptr + (rk // 8)[:, None] * sqk + rn[None, :] * sqn, mask=rn[None, :] < N, other=0)
@@ -62,18 +69,27 @@ try:
             z = tl.load(z_ptr + g[:, None] * ssg + rn[None, :] * ssn, mask=rn[None, :] < N, other=0.0)
             w = ((q.to(tl.float16) - z) * s).to(tl.float16)
             acc += tl.dot(x, w)
-        tl.store(y_ptr + rm[:, None] * sym + rn[None, :] * syn, acc.to(tl.float16),
-                 mask=(rm[:, None] < M) & (rn[None, :] < N))
+        ptrs = y_ptr + rm[:, None] * sym + rn[None, :] * syn
+        mask = (rm[:, None] < M) & (rn[None, :] < N)
+        if SPLIT_K == 1:
+            tl.store(ptrs, acc, mask=mask)
+        else:
+            tl.atomic_add(ptrs, acc, mask=mask, sem="relaxed")
 
     def w4_matmul(x: torch.Tensor, qweight, scales, zeros, group: int = GROUP) -> torch.Tensor:
         """x (M, K) float16 @ dequant(qweight) -> (M, N) float16."""
         m, k = x.shape
         n = qweight.shape[1]
         assert k % group == 0 and qweight.shape[0] * 8 == k
-        y = torch.empty((m, n), device=x.device, dtype=torch.float16)
-        grid = lambda meta: (triton.cdiv(m, meta["BM"]), triton.cdiv(n, meta["BN"]))  # noqa: E731
+        y = torch.zeros((m, n), device=x.device, dtype=torch.float32)
+        grid = lambda meta: (triton.cdiv(m, meta["BM"]), triton.cdiv(n, meta["BN"]), meta["SPLIT_K"])  # noqa: E731
         _w4_matmul[grid](x, qweight, scales, zeros, y, m, n, k, *x.stride(), *qweight.stride(),
                          *scales.stride(), *y.stride(), GROUP=group)
-        return y
+        return y.half()
+
+    def best_config(m: int, n: int, k: int) -> str:
+        """The autotuned tile choice for a shape (after a call with that shape)."""
+        hits = [c for key, c in _w4_matmul.cache.items() if tuple(key[:3]) == (m, n, k)]
+        return str(hits[0]) if hits else ""
 except ImportError:  # no Triton (e.g. macOS): pack/dequantize still work
     w4_matmul = None

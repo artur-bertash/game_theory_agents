@@ -15,7 +15,7 @@ from pathlib import Path
 import torch
 import triton
 
-from game_theory_agents.w4_kernel import dequantize, pack, w4_matmul
+from game_theory_agents.w4_kernel import best_config, dequantize, pack, w4_matmul
 
 SHAPES = {"q/o_proj": (4096, 4096), "k/v_proj": (4096, 1024), "gate/up_proj": (4096, 12288), "down_proj": (12288, 4096)}
 
@@ -27,6 +27,11 @@ def main() -> int:
     args = parser.parse_args()
     torch.manual_seed(0)
     out = {"gpu": torch.cuda.get_device_name(), "rows": []}
+    # the memory roofline: the fastest a plain device-to-device copy streams bytes on this GPU
+    buf = torch.empty(256 * 2**20, dtype=torch.uint8, device="cuda")
+    copy_ms = triton.testing.do_bench(lambda: buf.clone())
+    out["copy_GBps"] = 2 * buf.numel() / copy_ms / 1e6
+    print(f"copy bandwidth {out['copy_GBps']:.0f} GB/s", flush=True)
     for name, (k, n) in SHAPES.items():
         w = torch.randn(k, n, device="cuda", dtype=torch.float16) * 0.02
         qw, s, z = pack(w)
@@ -41,7 +46,7 @@ def main() -> int:
                   "triton_w4": triton.testing.do_bench(lambda: w4_matmul(x, qw, s, z))}
             bytes16 = 2 * (m * k + k * n + m * n)
             bytes4 = 2 * (m * k + m * n) + k * n // 2 + 4 * (k // 128) * n
-            row = {"layer": name, "K": k, "N": n, "M": m, "max_rel_err": err, "ms": ms,
+            row = {"config": best_config(m, n, k), "layer": name, "K": k, "N": n, "M": m, "max_rel_err": err, "ms": ms,
                    "speedup_vs_cublas": ms["cublas_fp16"] / ms["triton_w4"],
                    "speedup_vs_dequant": ms["torch_dequant_matmul"] / ms["triton_w4"],
                    "GBps_cublas": bytes16 / ms["cublas_fp16"] / 1e6, "GBps_triton": bytes4 / ms["triton_w4"] / 1e6,
