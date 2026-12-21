@@ -8,7 +8,7 @@ trap 'kill %1 2>/dev/null || true; sync_results || true' EXIT
 
 # ENTRY_ARGS comes from terraform (var.entry_args): the full entry, or a short trial
 # shellcheck disable=SC2086 # split into separate arguments on purpose
-uv run --frozen python scripts/llm_entry.py --model haiku --style neutral $ENTRY_ARGS
+uv run --frozen python scripts/llm_entry.py --model haiku $ENTRY_ARGS
 
 sync_results
 shutdown -h now # terminates the instance

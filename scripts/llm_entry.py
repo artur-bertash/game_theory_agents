@@ -22,15 +22,21 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from game_theory_agents.bedrock import routes  # noqa: E402
+from game_theory_agents.bedrock import haiku_routes  # noqa: E402
 from game_theory_agents.fortran import load_fortran  # noqa: E402
-from game_theory_agents.llm_entry import SELF, load_matches, play_entry, rank_entry, read_jsonl  # noqa: E402
-from game_theory_agents.prompts import LAYOUTS, STYLES  # noqa: E402
-from game_theory_agents.second_tournament import LENGTHS, run_second_tournament  # noqa: E402
+from game_theory_agents.llm_entry import (  # noqa: E402
+    SELF,
+    load_matches,
+    play_entry,
+    rank_entry,
+    read_jsonl,
+)
+from game_theory_agents.prompts import LAYOUTS  # noqa: E402
+from game_theory_agents.second_tournament import LENGTHS, cached_second_tournament  # noqa: E402
 from game_theory_agents.vllm_client import VLLMClient  # noqa: E402
 
 FULL_ENTRY_MATCHES = (63 + 1) * len(LENGTHS)  # 63 originals + self-play
-FULL_ENTRY_MOVES = sum(LENGTHS) * (63 + 2)  # 63 originals + self-play (LLM on both sides)
+FULL_ENTRY_CALLS = sum(LENGTHS) * (63 + 2)  # one call per LLM move; in self-play the LLM plays both sides
 
 
 def summarize(matches: list[dict], run_dir: Path, args) -> dict:
@@ -40,12 +46,12 @@ def summarize(matches: list[dict], run_dir: Path, args) -> dict:
     cost = sum(c["usd"] for c in calls)
     latencies = [c["ms"] for c in calls]
     summary = {
-        "model": args.model, "style": args.style, "layout": args.layout, "one_token": args.one_token, "temperature": args.temperature,
+        "model": args.model, "layout": args.layout, "one_token": args.one_token, "temperature": args.temperature,
         "matches": len(matches), "moves": moves, "api_calls": len(calls),
         "invalid": sum(c["action"] is None for c in calls),
         "input_tokens": sum(c["in"] for c in calls), "output_tokens": sum(c["out"] for c in calls),
         "cost_usd": round(cost, 4),
-        "projected_full_entry_usd": round(cost / moves * FULL_ENTRY_MOVES, 2) if moves else None,
+        "projected_full_entry_usd": round(cost / len(calls) * FULL_ENTRY_CALLS, 2) if calls else None,
         "latency_ms_p50": float(np.percentile(latencies, 50)) if latencies else None,
         "latency_ms_p95": float(np.percentile(latencies, 95)) if latencies else None,
     }
@@ -58,18 +64,17 @@ def summarize(matches: list[dict], run_dir: Path, args) -> dict:
               f"{sum(m['coop_rate'] * m['length'] for m in ms) / n:>5.2f} "
               f"{sum(m['defected_first'] for m in ms):>11}/{len(ms)}")
     print(f"\nmatches {len(matches)}, moves {moves}, api calls {len(calls)}, invalid {summary['invalid']}")
-    print(f"cost ${cost:.3f}; projected full entry ({FULL_ENTRY_MOVES:,} moves): ${summary['projected_full_entry_usd']}")
+    print(f"cost ${cost:.3f}; projected full entry ({FULL_ENTRY_CALLS:,} calls): ${summary['projected_full_entry_usd']}")
     return summary
 
 
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--run-dir", type=Path, required=True, help="where results go; reuse it to resume")
-    parser.add_argument("--model", default="haiku", help="haiku or sonnet (Bedrock), or the model name on --vllm-url")
+    parser.add_argument("--model", default="haiku", help="haiku (Bedrock), or the model name on --vllm-url")
     parser.add_argument("--vllm-url", help="use our own vLLM server instead of Bedrock")
     parser.add_argument("--one-token", action="store_true", help="vLLM: generate only the move, not the JSON around it")
     parser.add_argument("--layout", choices=LAYOUTS, default="original", help="prompt layout (see prompts.py)")
-    parser.add_argument("--style", choices=sorted(STYLES), default="neutral")
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--opponents", nargs="+", help=f"original names and/or '{SELF}'; default: all + {SELF}")
     parser.add_argument("--lengths", type=int, nargs="+", default=list(LENGTHS), help="game lengths to play")
@@ -79,10 +84,10 @@ def main() -> int:
     args = parser.parse_args()
 
     opponents = args.opponents or [*load_fortran().second_tournament_strategies, SELF]
-    backend = VLLMClient(args.vllm_url, args.model, args.one_token) if args.vllm_url else routes(args.model)
+    backend = VLLMClient(args.vllm_url, args.model, args.one_token) if args.vllm_url else haiku_routes()
     before = backend.counters() if args.vllm_url else None
     t0 = time.time()
-    failed = play_entry(backend, args.run_dir, opponents, args.style, args.temperature, args.workers,
+    failed = play_entry(backend, args.run_dir, opponents, args.temperature, args.workers,
                         tuple(args.lengths), args.layout)
     wall = time.time() - t0
     print(f"session wall time {wall:.0f}s, failed matches {failed}", file=sys.stderr)
@@ -105,7 +110,7 @@ def main() -> int:
     elif len(matches) < FULL_ENTRY_MATCHES:  # skip the few-minute originals tournament until it can be used
         print(f"not ranked: {len(matches)} of {FULL_ENTRY_MATCHES} matches done")
     else:
-        ranking = rank_entry(matches, run_second_tournament(seed=args.seed))
+        ranking = rank_entry(matches, cached_second_tournament(seed=args.seed))
         place = [name for name, _ in ranking].index("LLM") + 1
         summary["rank"], summary["ranking"] = place, ranking
         print(f"\nLLM ranks {place} of {len(ranking)}; top 5: "

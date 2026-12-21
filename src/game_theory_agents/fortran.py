@@ -5,8 +5,8 @@ Source: third_party/TourExec (git submodule, Axelrod's published code), compiled
 """
 
 import ctypes.util
-from ctypes import POINTER, c_int
 import multiprocessing
+from ctypes import POINTER, c_int
 from functools import cache
 from pathlib import Path
 

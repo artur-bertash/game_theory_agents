@@ -9,8 +9,7 @@ import time
 import urllib3
 
 from game_theory_agents.bedrock import Reply, unwrap_move
-
-PREFILL = '{"move": "'  # same JSON answer format as the Bedrock runs
+from game_theory_agents.prompts import PREFILL, move_schema
 
 
 class VLLMClient:
@@ -37,9 +36,7 @@ class VLLMClient:
 
     def ask(self, prompt: str, system: str | None = None, max_tokens: int = 5, temperature: float = 0.0,
             choices: tuple[str, ...] | None = None) -> Reply:
-        schema = {"type": "object", "properties": {"move": {"type": "string", "enum": list(choices or ())}},
-                  "required": ["move"], "additionalProperties": False}
-        extra = {"structured_outputs": {"json": schema}} if choices else {}  # {"move": <a choice>} only, as on Bedrock
+        extra = {"structured_outputs": {"json": move_schema(choices)}} if choices else {}  # {"move": <a choice>} only, as on Bedrock
         one = self.one_token and bool(choices)
         if one:
             extra, max_tokens = {"structured_outputs": {"choice": list(choices)}}, 1

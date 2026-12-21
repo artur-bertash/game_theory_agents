@@ -7,10 +7,10 @@ from pathlib import Path
 
 import axelrod as axl
 
-from game_theory_agents.prompts import STYLES, build_prompt, parse_label
+from game_theory_agents.prompts import NEUTRAL, build_prompt, parse_label
 
 C, D = axl.Action.C, axl.Action.D
-DEFAULT_ACTION = C  # used only if both attempts are invalid; every use is logged
+DEFAULT_ACTION = C  # used only if both attempts are invalid (never happened: 0 of 49,075 Haiku calls)
 
 
 class MoveLog:
@@ -42,7 +42,6 @@ class LLMPlayer(axl.Player):
         label: str = "LLM",
         temperature: float = 1.0,
         log: MoveLog | None = None,
-        style: str = "neutral",
         layout: str = "original",
     ):
         super().__init__()
@@ -50,16 +49,15 @@ class LLMPlayer(axl.Player):
         self.label = label
         self.temperature = temperature
         self.log = log
-        self.style = STYLES[style]
         self.layout = layout
 
     def __repr__(self) -> str:
         return self.label
 
     def strategy(self, opponent: axl.Player) -> axl.Action:
-        style = self.style
+        style = NEUTRAL
         prompt = build_prompt(list(self.history), list(opponent.history), style, self.layout)
-        base = {"player": self.label, "style": style.name, "opponent": str(opponent),
+        base = {"player": self.label, "opponent": str(opponent),
                 "round": len(self.history) + 1, "t": time.time()}
         for attempt in (0, 1):
             reply = self.backend.ask(prompt if attempt == 0 else prompt + style.retry_suffix, system=style.system,

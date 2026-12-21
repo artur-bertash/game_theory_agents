@@ -12,33 +12,6 @@ Two classic models, both computed exactly from the pairwise payoffs (no new game
 
 import numpy as np
 
-from game_theory_agents.llm_entry import SELF
-from game_theory_agents.second_tournament import SecondTournamentResult
-
-LLM = "LLM"
-
-
-def table_with_llm(matches: list[dict], originals: SecondTournamentResult) -> tuple[list[str], np.ndarray]:
-    """The originals' payoff-per-move table with the LLM added as one more row and column."""
-    n = len(originals.names)
-    v = np.zeros((n + 1, n + 1))
-    v[:n, :n] = originals.pair_score_per_move
-    totals: dict[str, list[float]] = {}
-    for m in matches:
-        t = totals.setdefault(m["opponent"], [0.0, 0.0, 0])
-        t[0] += m["llm_score"]
-        t[1] += m["opp_score"]
-        t[2] += m["length"]
-    missing = (set(originals.names) | {SELF}) - set(totals)
-    if missing:
-        raise ValueError(f"no games against {sorted(missing)[:5]}...")
-    for i, name in enumerate(originals.names):
-        llm, opp, moves = totals[name]
-        v[n, i], v[i, n] = llm / moves, opp / moves
-    llm, opp, moves = totals[SELF]
-    v[n, n] = (llm + opp) / 2 / moves
-    return [*originals.names, LLM], v
-
 
 def ecological(v: np.ndarray, generations: int = 1000, start: np.ndarray | None = None) -> np.ndarray:
     """Population shares per generation, shape (generations + 1, players). Replicator dynamics:

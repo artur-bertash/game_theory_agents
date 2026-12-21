@@ -63,3 +63,19 @@ def average_bits(model, plan: dict[str, int], default: int = 16) -> float:
 def mixed_plan(model, keep_8bit: list[str]) -> dict[str, int]:
     """4 bits everywhere except the listed layers, which get 8."""
     return {n: 8 if n in keep_8bit else 4 for n in linear_layers(model)}
+
+
+AWQ_ORDER = (0, 4, 1, 5, 2, 6, 3, 7)  # AWQ "gemm" layout: output column k of 8 sits in nibble ORDER[k]
+
+
+def awq_unpack(q: torch.Tensor) -> torch.Tensor:
+    """int32 (rows, cols) -> 4-bit values (rows, cols * 8)."""
+    wide = q.to(torch.int64) & 0xFFFFFFFF
+    return torch.stack([(wide >> (4 * k)) & 15 for k in AWQ_ORDER], dim=-1).reshape(q.shape[0], -1)
+
+
+def awq_dequantize(qweight, qzeros, scales, group: int = GROUP) -> torch.Tensor:
+    """AWQ tensors -> a Linear weight (outputs, inputs). qweight is (inputs, outputs / 8), one scale per input group."""
+    w, z = awq_unpack(qweight).float(), awq_unpack(qzeros).float()
+    z, s = (t.repeat_interleave(group, dim=0) for t in (z, scales.float()))
+    return ((w - z) * s).T

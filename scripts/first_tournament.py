@@ -13,7 +13,10 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from game_theory_agents.first_tournament import REPORTED_1980_RANKING, run_first_tournament  # noqa: E402
+from game_theory_agents.first_tournament import (  # noqa: E402
+    REPORTED_1980_RANKING,
+    run_first_tournament,
+)
 
 
 def main() -> int:

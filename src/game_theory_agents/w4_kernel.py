@@ -11,7 +11,7 @@ Layout (asymmetric, per group of `group` input rows, the scheme of src/game_theo
 
 import torch
 
-GROUP = 128
+from game_theory_agents.quant import GROUP
 
 
 def pack(w: torch.Tensor, group: int = GROUP):

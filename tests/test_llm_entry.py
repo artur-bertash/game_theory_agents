@@ -6,7 +6,13 @@ import axelrod as axl
 import numpy as np
 import pytest
 
-from game_theory_agents.llm_entry import SELF, behaviour, load_matches, play_entry, rank_entry
+from game_theory_agents.llm_entry import (
+    SELF,
+    behaviour,
+    load_matches,
+    play_entry,
+    rank_entry,
+)
 from game_theory_agents.second_tournament import LENGTHS, SecondTournamentResult
 
 C, D = axl.Action.C, axl.Action.D

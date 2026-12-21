@@ -4,7 +4,12 @@ import pytest
 
 torch = pytest.importorskip("torch")
 
-from game_theory_agents.quant import Quantized, average_bits, mixed_plan, quantize_weight  # noqa: E402
+from game_theory_agents.quant import (  # noqa: E402
+    Quantized,
+    average_bits,
+    mixed_plan,
+    quantize_weight,
+)
 
 
 def test_four_bits_means_at_most_16_values_per_group_and_half_a_step_of_error():

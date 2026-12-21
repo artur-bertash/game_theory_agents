@@ -12,6 +12,7 @@ The Fortran functions never see the game length. LLM players must not either.
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 
 import axelrod as axl
 import numpy as np
@@ -19,6 +20,7 @@ import numpy as np
 from game_theory_agents.fortran import original_players
 
 LENGTHS = (63, 77, 151, 156, 308)
+CACHE = Path("results/second_tournament")
 
 
 @dataclass
@@ -49,3 +51,16 @@ def run_second_tournament(seed: int) -> SecondTournamentResult:
         pair_score_per_move=pair,
         ranked_names=[names[i] for i in order],
     )
+
+
+def cached_second_tournament(seed: int) -> SecondTournamentResult:
+    """run_second_tournament (minutes), saved per seed in results/second_tournament."""
+    path = CACHE / f"pairs_seed{seed}.npz"
+    if path.exists():
+        z = np.load(path)
+        names = list(z["names"])
+        return SecondTournamentResult(names, z["score"], z["pair"], [names[i] for i in np.argsort(-z["score"], kind="stable")])
+    r = run_second_tournament(seed=seed)
+    CACHE.mkdir(parents=True, exist_ok=True)
+    np.savez(path, names=np.array(r.names), score=r.score_per_move, pair=r.pair_score_per_move)
+    return r

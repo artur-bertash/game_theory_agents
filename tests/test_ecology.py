@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from game_theory_agents.ecology import LLM, ecological, fixation, table_with_llm
-from game_theory_agents.llm_entry import SELF
+from game_theory_agents.ecology import ecological, fixation
+from game_theory_agents.llm_entry import LLM, SELF, table_with_llm
 from game_theory_agents.second_tournament import SecondTournamentResult
 
 

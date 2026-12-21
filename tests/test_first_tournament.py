@@ -2,7 +2,10 @@
 
 import pytest
 
-from game_theory_agents.first_tournament import REPORTED_1980_RANKING, run_first_tournament
+from game_theory_agents.first_tournament import (
+    REPORTED_1980_RANKING,
+    run_first_tournament,
+)
 
 # Rankings published in the axelrod docs ("Running Axelrod's First Tournament").
 DOCUMENTED = {

@@ -17,22 +17,12 @@ import torch
 
 from game_theory_agents.inside import load, margins
 from game_theory_agents.llm_entry import read_jsonl
-from game_theory_agents.quant import Quantized, linear_layers, mixed_plan
-
-ORDER = (0, 4, 1, 5, 2, 6, 3, 7)  # AWQ "gemm" layout: output column k of 8 sits in nibble ORDER[k]
-
-
-def unpack(q: torch.Tensor) -> torch.Tensor:
-    """int32 (rows, cols) -> 4-bit values (rows, cols * 8)."""
-    wide = q.to(torch.int64) & 0xFFFFFFFF
-    return torch.stack([(wide >> (4 * k)) & 15 for k in ORDER], dim=-1).reshape(q.shape[0], -1)
-
-
-def dequantize(qweight, qzeros, scales, group: int = 128) -> torch.Tensor:
-    """AWQ tensors -> a Linear weight (outputs, inputs). qweight is (inputs, outputs / 8), one scale per input group."""
-    w, z = unpack(qweight).float(), unpack(qzeros).float()
-    z, s = (t.repeat_interleave(group, dim=0) for t in (z, scales.float()))
-    return ((w - z) * s).T
+from game_theory_agents.quant import (
+    Quantized,
+    awq_dequantize,
+    linear_layers,
+    mixed_plan,
+)
 
 
 def load_awq(model, name: str) -> float:
@@ -53,7 +43,7 @@ def load_awq(model, name: str) -> float:
     layers, worst = linear_layers(model), 1.0
     assert {k.removesuffix(".qweight") for k in where if k.endswith(".qweight")} == set(layers)
     for key, layer in layers.items():
-        w = dequantize(*(get(f"{key}.{part}").to(layer.weight.device) for part in ("qweight", "qzeros", "scales")))
+        w = awq_dequantize(*(get(f"{key}.{part}").to(layer.weight.device) for part in ("qweight", "qzeros", "scales")))
         # AWQ rescales input columns, so compare column by column; a wrong unpacking order would give ~0
         a, b = layer.weight.float(), w
         worst = min(worst, float(torch.nn.functional.cosine_similarity(a, b, dim=0).median()))

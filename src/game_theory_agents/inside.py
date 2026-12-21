@@ -1,7 +1,7 @@
 """Look inside an open model while it plays: its A-vs-B decision and the hidden states behind it.
 
 Runs a Hugging Face model locally (Apple GPU via MPS, or CUDA). For each game
-situation it builds exactly the prompt the tournament uses (neutral style, chat
+situation it builds exactly the prompt the tournament uses (chat
 template with thinking off) and reads, at the last position:
 - the decision margin: logit(A) - logit(B); P(cooperate) = sigmoid(margin)
 
@@ -11,13 +11,9 @@ Qwen3 puts ~1e-7 of its probability on A or B: it wants to write prose first.)
 - optionally the residual stream after every layer (for probes and steering)
 """
 
-import axelrod as axl
 import torch
 
-from game_theory_agents.prompts import NEUTRAL, build_prompt
-
-ACTION = {"C": axl.Action.C, "D": axl.Action.D}
-PREFILL = '{"move": "'
+from game_theory_agents.prompts import ACTION, NEUTRAL, PREFILL, build_prompt
 
 
 def device() -> str:

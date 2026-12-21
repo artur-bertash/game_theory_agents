@@ -19,6 +19,7 @@ from game_theory_agents.second_tournament import LENGTHS, SecondTournamentResult
 
 C, D = axl.Action.C, axl.Action.D
 SELF = "self"  # opponent name for the LLM playing a copy of itself, as every entrant did
+LLM = "LLM"  # the entry's name in rankings and tables
 
 
 def behaviour(llm_moves: list, opp_moves: list) -> dict:
@@ -67,7 +68,6 @@ def play_entry(
     backend,
     run_dir: Path,
     opponents: list[str],
-    style: str = "neutral",
     temperature: float = 1.0,
     workers: int = 2,
     lengths: tuple[int, ...] = LENGTHS,
@@ -104,7 +104,7 @@ def play_entry(
     write_lock = threading.Lock()
 
     def new_llm(label: str = "LLM") -> LLMPlayer:
-        return LLMPlayer(backend, label=label, temperature=temperature, log=log, style=style, layout=layout)
+        return LLMPlayer(backend, label=label, temperature=temperature, log=log, layout=layout)
 
     def play(name: str, length: int) -> bool:
         try:
@@ -135,28 +135,36 @@ def play_entry(
         return sum(pool.map(play_all_lengths, opponents))
 
 
-def rank_entry(matches: list[dict], originals: SecondTournamentResult) -> list[tuple[str, float]]:
-    """Rank the LLM among the originals, as if it had been entered in the tournament.
-
-    Scores are average payoff per move over all opponents (each pair's five games
-    weighted by length), the tournament's own rule. Adding the LLM adds one
-    opponent for every original: its score against the LLM. In self-play the LLM's
-    score is the mean of both sides. Needs every original plus SELF at every length.
-    """
-    total_moves = sum(LENGTHS)
-    llm_vs, vs_llm = {}, {}
+def table_with_llm(matches: list[dict], originals: SecondTournamentResult) -> tuple[list[str], np.ndarray]:
+    """The originals' payoff-per-move table with the LLM added as one more row and column.
+    In self-play the LLM's payoff is the mean of both sides."""
+    n = len(originals.names)
+    v = np.zeros((n + 1, n + 1))
+    v[:n, :n] = originals.pair_score_per_move
+    totals: dict[str, list[float]] = {}
     for m in matches:
-        llm_vs[m["opponent"]] = llm_vs.get(m["opponent"], 0) + m["llm_score"]
-        vs_llm[m["opponent"]] = vs_llm.get(m["opponent"], 0) + m["opp_score"]
-    needed = set(originals.names) | {SELF}
-    complete = {n for n in needed if sum(m["opponent"] == n for m in matches) == len(LENGTHS)}
-    if complete != needed:
-        raise ValueError(f"entry incomplete: missing or partial vs {sorted(needed - complete)[:5]}...")
+        t = totals.setdefault(m["opponent"], [0.0, 0.0, 0])
+        t[0] += m["llm_score"]
+        t[1] += m["opp_score"]
+        t[2] += m["length"]
+    missing = (set(originals.names) | {SELF}) - set(totals)
+    if missing:
+        raise ValueError(f"no games against {sorted(missing)[:5]}...")
+    for i, name in enumerate(originals.names):
+        llm, opp, moves = totals[name]
+        v[n, i], v[i, n] = llm / moves, opp / moves
+    llm, opp, moves = totals[SELF]
+    v[n, n] = (llm + opp) / 2 / moves
+    return [*originals.names, LLM], v
 
-    n = len(originals.names) + 1
-    scores = {name: (originals.pair_score_per_move[i].sum() + vs_llm[name] / total_moves) / n
-              for i, name in enumerate(originals.names)}
-    self_play = (llm_vs[SELF] + vs_llm[SELF]) / 2 / total_moves
-    scores["LLM"] = (sum(llm_vs[name] for name in originals.names) / total_moves + self_play) / n
-    return sorted(scores.items(), key=lambda kv: -kv[1])
 
+def rank_entry(matches: list[dict], originals: SecondTournamentResult) -> list[tuple[str, float]]:
+    """Rank the LLM among the originals, as if it had been entered in the tournament: everyone's average
+    payoff per move over all opponents (the tournament's own rule), the LLM now being one of them.
+    Needs every original plus SELF at every length."""
+    played = {n: sum(m["opponent"] == n for m in matches) for n in {m["opponent"] for m in matches}}
+    partial = sorted(n for n in [*originals.names, SELF] if played.get(n, 0) != len(LENGTHS))
+    if partial:
+        raise ValueError(f"entry incomplete: missing or partial vs {partial[:5]}...")
+    names, v = table_with_llm(matches, originals)
+    return sorted(zip(names, v.mean(axis=1).tolist()), key=lambda kv: -kv[1])

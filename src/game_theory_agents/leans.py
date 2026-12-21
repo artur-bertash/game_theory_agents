@@ -10,12 +10,10 @@ import threading
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import axelrod as axl
+import numpy as np
 
 from game_theory_agents.llm_entry import SELF, read_jsonl
-from game_theory_agents.prompts import NEUTRAL, build_prompt
-
-ACTION = {"C": axl.Action.C, "D": axl.Action.D}
+from game_theory_agents.prompts import ACTION, NEUTRAL, build_prompt
 
 
 def situations(matches: list[dict]) -> list[dict]:
@@ -53,28 +51,37 @@ def measure(client, todo: list[dict], out: Path, layout: str = "original", worke
         return list(pool.map(one, [s for s in todo if (s["mine"], s["theirs"]) not in done])).count(False)
 
 
-def compare(base: list[dict], other: list[dict], confident: float = 0.8) -> dict:
-    """How `other` differs from `base`, weighted by how often each situation came up. A flip counts only
-    where `base` was confident (P >= `confident` one way) and `other` prefers the opposite move."""
+CONFIDENT = 0.8  # a decision "flips" only where the base model chose with P >= this and the other model chose the opposite
+
+
+def compare(base: list[dict], other: list[dict], seed: int = 0) -> dict:
+    """How `other` differs from `base` in the situations both measured, weighted by how often each came up.
+    shift_95 resamples groups of situations that share their first 8 rounds (one game's situations are not
+    independent). flip_rate: share of the confident situations (see CONFIDENT) where `other` picks the other move."""
     b = {(r["mine"], r["theirs"]): r for r in base if r["p_coop"] is not None}
-    pairs = [(b[k], r["p_coop"]) for r in other if r["p_coop"] is not None and (k := (r["mine"], r["theirs"])) in b]
-    if not pairs:
+    rows = [(k, b[k]["count"], b[k]["p_coop"], r["p_coop"]) for r in other
+            if r["p_coop"] is not None and (k := (r["mine"], r["theirs"])) in b]
+    if not rows:
         raise ValueError("no situations in common")
-
-    def wmean(selected, value):
-        w = sum(x["count"] for x, _ in selected)
-        return sum(value(x, y) * x["count"] for x, y in selected) / w if w else None
-
-    sure = [(x, y) for x, y in pairs if max(x["p_coop"], 1 - x["p_coop"]) >= confident]
-    after_d = [(x, y) for x, y in pairs if x["theirs"].endswith("D")]
+    w, x, y = (np.array([r[i] for r in rows], float) for i in (1, 2, 3))
+    group = np.unique([k[0][:8] + "|" + k[1][:8] for k, *_ in rows], return_inverse=True)[1]
+    gw, gd = np.bincount(group, w), np.bincount(group, w * (y - x))
+    picks = np.random.default_rng(seed).integers(len(gw), size=(2000, len(gw)))
+    boot = gd[picks].sum(1) / gw[picks].sum(1)
+    sure = np.maximum(x, 1 - x) >= CONFIDENT
+    flipped = sure & ((x >= 0.5) != (y >= 0.5))
+    after_d = np.array([k[1].endswith("D") for k, *_ in rows])
     return {
-        "situations": len(pairs),
-        "unknown": len(other) - len(pairs),  # neither A nor B in the top 20 tokens, or not in base
-        "mean_abs_diff": wmean(pairs, lambda x, y: abs(x["p_coop"] - y)),
-        "p_coop": {"base": wmean(pairs, lambda x, y: x["p_coop"]), "other": wmean(pairs, lambda x, y: y)},
-        "p_coop_after_their_D": {"base": wmean(after_d, lambda x, y: x["p_coop"]),  # lower = retaliates more
-                                 "other": wmean(after_d, lambda x, y: y)},
-        "flip_rate": wmean(sure, lambda x, y: float((x["p_coop"] >= 0.5) != (y >= 0.5))),
-        "flip_examples": [{"mine": x["mine"][-10:], "theirs": x["theirs"][-10:], "base": round(x["p_coop"], 3),
-                           "other": round(y, 3)} for x, y in sure if (x["p_coop"] >= 0.5) != (y >= 0.5)][:10],
+        "situations": len(rows),
+        "unknown": len(other) - len(rows),  # neither A nor B in the top 20 tokens, or not in base
+        "base": float(np.average(x, weights=w)),
+        "other": float(np.average(y, weights=w)),
+        "shift": float(np.average(y - x, weights=w)),  # > 0: more cooperative
+        "shift_95": [float(q) for q in np.percentile(boot, [2.5, 97.5])],
+        "abs_change": float(np.average(abs(y - x), weights=w)),
+        "flip_rate": float(np.average(flipped[sure], weights=w[sure])) if sure.any() else None,
+        "p_coop_after_their_D": {"base": float(np.average(x[after_d], weights=w[after_d])),  # lower = retaliates more
+                                 "other": float(np.average(y[after_d], weights=w[after_d]))} if after_d.any() else None,
+        "flip_examples": [{"mine": k[0][-10:], "theirs": k[1][-10:], "base": round(bx, 3), "other": round(oy, 3)}
+                          for (k, _, bx, oy), f in zip(rows, flipped) if f][:10],
     }

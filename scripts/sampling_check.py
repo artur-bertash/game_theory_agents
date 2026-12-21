@@ -12,8 +12,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from game_theory_agents.leans import ACTION
-from game_theory_agents.prompts import NEUTRAL, build_prompt
+from game_theory_agents.prompts import ACTION, NEUTRAL, build_prompt
 from game_theory_agents.vllm_client import VLLMClient
 
 SITUATIONS = [("", ""), ("CC", "CC"), ("CCC", "CCD"), ("CCCCCC", "CCCDDD"), ("CDCD", "DCDC"), ("C" * 30, "C" * 29 + "D")]

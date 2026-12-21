@@ -4,7 +4,7 @@ import axelrod as axl
 import pytest
 
 from game_theory_agents.llm_player import LLMPlayer, MoveLog
-from game_theory_agents.prompts import FRAMED, NEUTRAL, build_prompt, parse_label
+from game_theory_agents.prompts import NEUTRAL, build_prompt, parse_label
 
 C, D = axl.Action.C, axl.Action.D
 
@@ -20,13 +20,6 @@ def test_prompt_is_neutral_and_hides_length():
         assert word not in text
     assert "aba" in text and "aab" in text  # histories, oldest first
     assert "you 8, them 8" in build_prompt([C, D, C], [C, C, D])
-
-
-def test_framed_style_names_game_and_uses_c_d():
-    text = FRAMED.system + build_prompt([C, D], [D, D], FRAMED)
-    assert "Prisoner's Dilemma" in text and "CD" in text and "DD" in text
-    assert "308" not in text and "200" not in text  # length still hidden
-    assert parse_label("D", FRAMED) == D and parse_label("B", FRAMED) is None
 
 
 def test_plays_a_match_and_logs_every_call(tmp_path, scripted):
@@ -47,8 +40,7 @@ def test_invalid_reply_retries_then_defaults(tmp_path, scripted):
     assert axl.Match((stubborn, axl.Cooperator()), turns=1).play() == [(C, C)]
 
 
-@pytest.mark.parametrize("style,expected", [("neutral", ("A", "B")), ("framed", ("C", "D"))])
-def test_answers_are_restricted_to_the_two_moves(style, expected, scripted):
-    backend = scripted([expected[0]])
-    axl.Match((LLMPlayer(backend, style=style), axl.Cooperator()), turns=1).play()
-    assert backend.choices == [expected]
+def test_answers_are_restricted_to_the_two_moves(scripted):
+    backend = scripted(["A"])
+    axl.Match((LLMPlayer(backend), axl.Cooperator()), turns=1).play()
+    assert backend.choices == [("A", "B")]

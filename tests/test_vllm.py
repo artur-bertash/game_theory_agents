@@ -60,7 +60,7 @@ def test_situations_cover_both_sides_of_self_play_and_merge_repeats():
 def test_compare_counts_only_confident_flips():
     base = [{"mine": "", "theirs": t, "count": 1, "p_coop": p} for t, p in [("C", 0.95), ("D", 0.9), ("CC", 0.52)]]
     same = compare(base, base)
-    assert same["mean_abs_diff"] == 0 and same["flip_rate"] == 0
+    assert same["abs_change"] == 0 and same["flip_rate"] == 0 and same["shift_95"] == [0, 0]
     diff = compare(base, [{**r, "p_coop": q} for r, q in zip(base, [0.95, 0.3, 0.45])])
     assert diff["flip_rate"] == 0.5  # 0.52 -> 0.45 is a wobble, not a flip
     assert diff["p_coop_after_their_D"] == pytest.approx({"base": 0.9, "other": 0.3})

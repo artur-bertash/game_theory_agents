@@ -27,15 +27,15 @@ import torch
 warnings.filterwarnings("ignore")
 
 from game_theory_agents.inside import load, margins  # noqa: E402
-from game_theory_agents.leans import situations  # noqa: E402
+from game_theory_agents.leans import CONFIDENT, situations  # noqa: E402
 from game_theory_agents.llm_entry import load_matches  # noqa: E402
 from game_theory_agents.quant import Quantized, average_bits, linear_layers, mixed_plan  # noqa: E402
 
-CONFIDENT = math.log(0.8 / 0.2)  # |margin| at which P(choice) >= 0.8
+CONFIDENT_MARGIN = math.log(CONFIDENT / (1 - CONFIDENT))  # |margin| at which P(choice) >= CONFIDENT
 
 
 def compare(base: torch.Tensor, other: torch.Tensor, theirs_last: list[str]) -> dict:
-    sure = base.abs() >= CONFIDENT
+    sure = base.abs() >= CONFIDENT_MARGIN
     flipped = sure & ((base > 0) != (other > 0))
     after_d = torch.tensor([t == "D" for t in theirs_last])
     pb, po = torch.sigmoid(base), torch.sigmoid(other)
@@ -67,7 +67,6 @@ def main() -> int:
 
     rng = random.Random(args.seed)
     pool = situations(load_matches(args.run_dir))
-    pool = [s for s in pool if s["mine"]] + [s for s in pool if not s["mine"]][:1]  # round 1 is one situation
     rng.shuffle(pool)
     calib, test = pool[:args.calib], pool[args.calib:args.calib + args.test]
     theirs_last = [s["theirs"][-1:] for s in test]

@@ -15,8 +15,15 @@ from dataclasses import dataclass
 
 import boto3
 from botocore.config import Config
-from botocore.exceptions import (ClientError, ConnectionClosedError, ConnectTimeoutError, EndpointConnectionError,
-                                 ReadTimeoutError)
+from botocore.exceptions import (
+    ClientError,
+    ConnectionClosedError,
+    ConnectTimeoutError,
+    EndpointConnectionError,
+    ReadTimeoutError,
+)
+
+from game_theory_agents.prompts import move_schema
 
 # Network blips (including failing to refresh `aws login` credentials) are retried, not fatal.
 TRANSIENT_ERRORS = (EndpointConnectionError, ConnectionClosedError, ConnectTimeoutError, ReadTimeoutError)
@@ -27,15 +34,12 @@ RETRYABLE_CODES = ("ThrottlingException", "InvalidSignatureException", "ServiceU
                    "ModelTimeoutException")
 
 REGION = "us-east-2"
-MODELS = {"haiku": "anthropic.claude-haiku-4-5-20251001-v1:0", "sonnet": "anthropic.claude-sonnet-4-6"}
-HAIKU, SONNET = MODELS["haiku"], MODELS["sonnet"]
+HAIKU = "anthropic.claude-haiku-4-5-20251001-v1:0"
 
 # USD per million tokens (input, output). Global routing is ~10% cheaper.
 PRICES = {
     f"us.{HAIKU}": (1.10, 5.50),
     f"global.{HAIKU}": (1.00, 5.00),
-    f"us.{SONNET}": (3.30, 16.50),
-    f"global.{SONNET}": (3.00, 15.00),
 }
 
 
@@ -51,14 +55,8 @@ class Reply:
 
 def choice_format(choices: tuple[str, ...]) -> dict:
     """Structured output: the model can only generate {"move": <one of choices>}."""
-    schema = {
-        "type": "object",
-        "properties": {"move": {"type": "string", "enum": list(choices)}},
-        "required": ["move"],
-        "additionalProperties": False,
-    }
     return {"textFormat": {"type": "json_schema",
-                           "structure": {"jsonSchema": {"name": "move", "schema": json.dumps(schema)}}}}
+                           "structure": {"jsonSchema": {"name": "move", "schema": json.dumps(move_schema(choices))}}}}
 
 
 def unwrap_move(text: str) -> str:
@@ -138,6 +136,6 @@ class RoutedBedrock:
         return self._reserve().ask(prompt, system=system, max_tokens=max_tokens, temperature=temperature, choices=choices)
 
 
-def routes(model: str, per_minute: float = 18) -> RoutedBedrock:
-    """Both routes of a model ("haiku" or "sonnet"). 18/min = 90% of our 2 x 10/min quota."""
-    return RoutedBedrock([f"us.{MODELS[model]}", f"global.{MODELS[model]}"], per_minute)
+def haiku_routes(per_minute: float = 18) -> RoutedBedrock:
+    """Both routes to Haiku. 18/min = 90% of our 2 x 10/min quota."""
+    return RoutedBedrock([f"us.{HAIKU}", f"global.{HAIKU}"], per_minute)

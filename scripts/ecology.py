@@ -15,24 +15,9 @@ import numpy as np
 
 warnings.filterwarnings("ignore")
 
-from game_theory_agents.ecology import LLM, ecological, fixation, table_with_llm  # noqa: E402
-from game_theory_agents.llm_entry import load_matches  # noqa: E402
-from game_theory_agents.second_tournament import SecondTournamentResult, run_second_tournament  # noqa: E402
-
-CACHE = Path("results/second_tournament")
-
-
-def originals(seed: int) -> SecondTournamentResult:
-    """The originals-only tournament (minutes to run), cached per seed."""
-    path = CACHE / f"pairs_seed{seed}.npz"
-    if path.exists():
-        z = np.load(path)
-        names = list(z["names"])
-        return SecondTournamentResult(names, z["score"], z["pair"], [names[i] for i in np.argsort(-z["score"])])
-    r = run_second_tournament(seed=seed)
-    CACHE.mkdir(parents=True, exist_ok=True)
-    np.savez(path, names=np.array(r.names), score=r.score_per_move, pair=r.pair_score_per_move)
-    return r
+from game_theory_agents.ecology import ecological, fixation  # noqa: E402
+from game_theory_agents.llm_entry import LLM, load_matches, table_with_llm  # noqa: E402
+from game_theory_agents.second_tournament import CACHE, cached_second_tournament  # noqa: E402
 
 
 def main() -> int:
@@ -43,7 +28,7 @@ def main() -> int:
     parser.add_argument("--population", type=int, default=100, help="Moran population size")
     args = parser.parse_args()
 
-    orig = originals(args.seed)
+    orig = cached_second_tournament(args.seed)
     if args.run_dir:
         names, v = table_with_llm(load_matches(args.run_dir), orig)
     else:

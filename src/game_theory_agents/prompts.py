@@ -1,13 +1,9 @@
 """Everything the LLM is told, and how its answer is read.
 
-Prompt styles:
-- "neutral" (main leaderboard): moves are A and B (A = cooperate, B = defect);
-  "prisoner", "cooperate", "defect" and "betray" never appear.
-- "framed" (comparison): the game is named as Axelrod's iterated Prisoner's
-  Dilemma, with moves C and D.
-The API restricts the answer to the two moves, so the model cannot reply with
-anything else. In every style the opponent is not identified and the game
-length is never revealed.
+Moves are A and B (A = cooperate, B = defect); "prisoner", "cooperate", "defect"
+and "betray" never appear. The API restricts the answer to {"move": "A"|"B"}, so
+the model cannot reply with anything else. The opponent is not identified and the
+game length is never revealed.
 """
 
 from dataclasses import dataclass
@@ -15,11 +11,18 @@ from dataclasses import dataclass
 import axelrod as axl
 
 C, D = axl.Action.C, axl.Action.D
+ACTION = {"C": C, "D": D}  # stored move letters -> actions
+PREFILL = '{"move": "'  # the answer so far when only the move token is generated
+
+
+def move_schema(choices) -> dict:
+    """JSON schema of the only answer allowed: {"move": <one of choices>}."""
+    return {"type": "object", "properties": {"move": {"type": "string", "enum": list(choices)}},
+            "required": ["move"], "additionalProperties": False}
 
 
 @dataclass(frozen=True)
 class PromptStyle:
-    name: str
     coop: str  # label for cooperate
     defect: str  # label for defect
     intro: str  # first line(s) of the system prompt
@@ -53,14 +56,7 @@ class PromptStyle:
         """The only answers the backend may generate."""
         return (self.coop, self.defect)
 
-
-NEUTRAL = PromptStyle("neutral", "A", "B", "You are playing a game against one other player.")
-FRAMED = PromptStyle(
-    "framed", "C", "D",
-    "You are playing the iterated Prisoner's Dilemma against one other player, as in Robert Axelrod's "
-    "computer tournaments. C means cooperate and D means defect.",
-)
-STYLES = {s.name: s for s in (NEUTRAL, FRAMED)}
+NEUTRAL = PromptStyle("A", "B", "You are playing a game against one other player.")
 
 
 def parse_label(text: str, style: PromptStyle = NEUTRAL) -> axl.Action | None:
