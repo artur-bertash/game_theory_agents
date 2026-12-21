@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 from game_theory_agents.llm_entry import SELF, read_jsonl
-from game_theory_agents.prompts import ACTION, NEUTRAL, build_prompt
+from game_theory_agents.prompts import ACTION, NEUTRAL, PromptStyle, build_prompt
 
 
 def situations(matches: list[dict]) -> list[dict]:
@@ -29,7 +29,8 @@ def situations(matches: list[dict]) -> list[dict]:
     return [{"mine": a, "theirs": b, "count": n} for (a, b), n in counts.items()]
 
 
-def measure(client, todo: list[dict], out: Path, layout: str = "original", workers: int = 64) -> int:
+def measure(client, todo: list[dict], out: Path, layout: str = "original", workers: int = 64,
+            style: PromptStyle = NEUTRAL) -> int:
     """Append P(cooperate) for each situation to `out`; resumes. Returns how many failed."""
     if not todo:
         raise ValueError("no situations: is the source run there?")
@@ -37,14 +38,14 @@ def measure(client, todo: list[dict], out: Path, layout: str = "original", worke
     lock = threading.Lock()
 
     def one(s: dict) -> bool:
-        prompt = build_prompt([ACTION[a] for a in s["mine"]], [ACTION[a] for a in s["theirs"]], NEUTRAL, layout)
+        prompt = build_prompt([ACTION[a] for a in s["mine"]], [ACTION[a] for a in s["theirs"]], style, layout)
         try:
-            probs = client.lean(prompt, NEUTRAL.system, NEUTRAL.choices)
+            probs = client.lean(prompt, style.system, style.choices)
         except Exception as e:  # noqa: BLE001 - rerun to retry
             print(f"  failed: {type(e).__name__}: {e}")
             return False
         with lock, out.open("a") as f:
-            f.write(json.dumps({**s, "p_coop": probs and probs[NEUTRAL.coop]}) + "\n")
+            f.write(json.dumps({**s, "p_coop": probs and probs[style.coop]}) + "\n")
         return True
 
     with ThreadPoolExecutor(max_workers=workers) as pool:

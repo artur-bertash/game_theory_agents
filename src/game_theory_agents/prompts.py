@@ -57,6 +57,8 @@ class PromptStyle:
         return (self.coop, self.defect)
 
 NEUTRAL = PromptStyle("A", "B", "You are playing a game against one other player.")
+# control: B now means cooperate. A model that favours a letter, not a move, shifts the other way here.
+SWAPPED = PromptStyle("B", "A", NEUTRAL.intro)
 
 
 def parse_label(text: str, style: PromptStyle = NEUTRAL) -> axl.Action | None:

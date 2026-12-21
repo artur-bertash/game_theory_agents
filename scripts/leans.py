@@ -17,7 +17,7 @@ warnings.filterwarnings("ignore")
 
 from game_theory_agents.leans import compare, measure, situations  # noqa: E402
 from game_theory_agents.llm_entry import load_matches, read_jsonl  # noqa: E402
-from game_theory_agents.prompts import LAYOUTS  # noqa: E402
+from game_theory_agents.prompts import LAYOUTS, NEUTRAL, SWAPPED  # noqa: E402
 from game_theory_agents.vllm_client import VLLMClient  # noqa: E402
 
 
@@ -30,6 +30,7 @@ def main() -> int:
     m.add_argument("--model", required=True)
     m.add_argument("--out", type=Path, required=True)
     m.add_argument("--layout", choices=LAYOUTS, default="original")
+    m.add_argument("--swap", action="store_true", help="control: B means cooperate, A defect")
     c = sub.add_parser("compare")
     c.add_argument("base", type=Path)
     c.add_argument("other", type=Path)
@@ -39,7 +40,8 @@ def main() -> int:
         todo = situations(load_matches(args.run_dir))
         args.out.parent.mkdir(parents=True, exist_ok=True)
         print(f"{len(todo)} distinct situations -> {args.out}", file=sys.stderr)
-        failed = measure(VLLMClient(args.vllm_url, args.model), todo, args.out, args.layout)
+        failed = measure(VLLMClient(args.vllm_url, args.model), todo, args.out, args.layout,
+                         style=SWAPPED if args.swap else NEUTRAL)
         print(f"failed {failed} (rerun to retry)", file=sys.stderr)
         return 1 if failed else 0
     print(json.dumps(compare(read_jsonl(args.base), read_jsonl(args.other)), indent=2))

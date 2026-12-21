@@ -50,7 +50,9 @@ def main() -> int:
     leans = q / "leans"
     for label, a, c in [("noise floor", "bf16", "bf16-again"), ("float16 control", "bf16", "fp16"), ("fp8", "bf16", "fp8"), ("int4", "bf16", "int4"),
                         ("fp8, append prompt", "bf16-append", "fp8-append"), ("int4, append prompt", "bf16-append", "int4-append"),
-                        ("append prompt itself", "bf16", "bf16-append")]:
+                        ("append prompt itself", "bf16", "bf16-append"),
+                        # B = cooperate: a real shift toward cooperating survives this; a pull toward the letter A reverses
+                        ("letters swapped itself", "bf16", "bf16-swap"), ("int4, letters swapped", "bf16-swap", "int4-swap")]:
         if (leans / f"{a}.jsonl").exists() and (leans / f"{c}.jsonl").exists():
             d = compare(read_jsonl(leans / f"{a}.jsonl"), read_jsonl(leans / f"{c}.jsonl"))
             out["same_situations"][label] = d

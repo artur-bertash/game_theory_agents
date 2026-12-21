@@ -44,3 +44,10 @@ def test_answers_are_restricted_to_the_two_moves(scripted):
     backend = scripted(["A"])
     axl.Match((LLMPlayer(backend), axl.Cooperator()), turns=1).play()
     assert backend.choices == [("A", "B")]
+
+
+def test_swapped_control_only_swaps_the_letters():
+    from game_theory_agents.prompts import SWAPPED
+    a = NEUTRAL.system + build_prompt([C, D], [D, C], NEUTRAL)
+    b = SWAPPED.system + build_prompt([C, D], [D, C], SWAPPED)
+    assert b == a.translate(str.maketrans("AB", "BA")) and SWAPPED.choices == ("B", "A")

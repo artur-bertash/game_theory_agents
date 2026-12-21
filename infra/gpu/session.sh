@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One GPU session on the L4 server (called by boot.sh): smoke | ladder | quant | inside | awq | kernel.
+# One GPU session on the GPU server (called by boot.sh): smoke | ladder | quant | inside | awq | kernel | checks.
 # Results go to results/gpu, copied to S3 every minute. Tournament runs and leans resume.
 set -uo pipefail
 cd /opt/gta || exit 1
@@ -8,6 +8,7 @@ URL=http://127.0.0.1:8000
 VLLM=/opt/vllm/bin/vllm
 OUT=results/gpu
 mkdir -p $OUT/logs $OUT/nsys
+nvidia-smi --query-gpu=name,driver_version,clocks.max.sm --format=csv > "$OUT/logs/gpu-$1-$(date +%s).csv" # which GPU ran this
 
 sync_results() { aws s3 sync $OUT "s3://$BUCKET/$OUT" --only-show-errors; }
 (while sleep 60; do sync_results || true; done) &
@@ -148,6 +149,27 @@ kernel) # the Triton 4-bit matmul: exact? faster than cuBLAS 16-bit and than deq
   step kernel bench; research python scripts/kernel_bench.py --out $OUT/kernel/bench.json
   NSYS=$(command -v nsys || ls /opt/nvidia/nsight-systems*/bin/nsys 2> /dev/null | head -1)
   [ -n "$NSYS" ] && { step kernel profile; research "$NSYS" profile -o $OUT/kernel/bench --force-overwrite true python scripts/kernel_bench.py --batches 1 64 1024 --out $OUT/kernel/bench-prof.json; }
+  ;;
+
+checks) # the controls the reviews asked for: letter swap (int4), speed vs stock vLLM with repeats, kernel vs Marlin
+  SRC=$OUT/quant/bf16-r1 Q=$OUT/quant S=$OUT/speed-l4
+  [ -s $SRC/matches.jsonl ] || { echo "no $SRC: run the quant session first"; exit 1; }
+  step kernel tests; uv run --frozen --group research python -m pytest -q tests/test_w4_kernel.py || exit 1
+  step kernel vs marlin; PYTHONPATH=src /opt/vllm/bin/python scripts/kernel_bench.py --out $OUT/kernel/bench-marlin.json
+  M=Qwen/Qwen3-8B
+  serve bf16 $M || exit 1 # stock settings: prefix cache on, the JSON answer format
+  step sampling; sampling_ok $M checks-bf16 || exit 1
+  for r in 1 2 3; do # interleaved, so drift on the machine hits both equally
+    step "speed run $r"
+    entry --model $M --lengths 63 --workers 64 --run-dir "$(fresh $S/stock-r$r)"
+    entry --model $M --lengths 63 --workers 64 --one-token --run-dir "$(fresh $S/one-token-r$r)"
+  done
+  step bf16 swapped; leans measure --from $SRC --vllm-url $URL --model $M --swap --out $Q/leans/bf16-swap.jsonl
+  stop_server
+  M=Qwen/Qwen3-8B-AWQ
+  serve int4 $M || exit 1
+  step int4 swapped; leans measure --from $SRC --vllm-url $URL --model $M --swap --out $Q/leans/int4-swap.jsonl
+  stop_server
   ;;
 
 *) echo "unknown session $1"; exit 1 ;;
