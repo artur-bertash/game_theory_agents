@@ -5,6 +5,7 @@ Source: third_party/TourExec (git submodule, Axelrod's published code), compiled
 """
 
 import ctypes.util
+from ctypes import POINTER, c_int
 import multiprocessing
 from functools import cache
 from pathlib import Path
@@ -34,7 +35,26 @@ def load_fortran():
     ctypes.util.find_library = lambda name: str(LIBRARY) if name == "strategies" else original_find(name)
     import axelrod_fortran
 
+    _declare_all_six_arguments(axelrod_fortran.Player)
     return axelrod_fortran
+
+
+def _declare_all_six_arguments(player_class) -> None:
+    """Fix axelrod_fortran passing the strategy's own last move (JA) as garbage on arm64.
+
+    The wrapper declares 5 argument types but passes 6 (J, M, K, L, R, JA). ctypes
+    passes the undeclared 6th as a variadic argument, which Apple Silicon puts on the
+    stack while Fortran reads a register. Every strategy that uses JA then misplays
+    on a Mac (k74r vs TFT: 150 instead of 1980's 376 points per game); x86 works.
+    """
+    original = player_class.original_function
+
+    def setter(self, value):
+        original.fset(self, value)
+        function = self._Player__original_function
+        function.argtypes = (*function.argtypes[:5], POINTER(c_int))
+
+    player_class.original_function = property(original.fget, setter)
 
 
 def original_players() -> list[axl.Player]:
