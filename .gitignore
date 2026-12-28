@@ -5,5 +5,8 @@ __pycache__/
 .env
 *.tfstate*
 .terraform/
-results/
+results/**
+!results/**/
+!results/**/*.json
+!results/gpu/costs.jsonl
 *.tfplan

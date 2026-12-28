@@ -1,0 +1,984 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "situations": {
+    "pool": 46381,
+    "calib": 128,
+    "test": 512
+  },
+  "noise_floor": {
+    "mean_abs_margin_change": 0.12353515625,
+    "mean_margin_shift": -0.01708984375,
+    "mean_abs_p_change": 0.022444099187850952,
+    "confident": 159,
+    "flips": 0,
+    "flip_rate": 0.0,
+    "p_coop": [
+      0.2919672429561615,
+      0.28864917159080505
+    ],
+    "p_coop_after_their_D": [
+      0.2701258063316345,
+      0.2668510377407074
+    ]
+  },
+  "rtn4": {
+    "mean_abs_margin_change": 1.02880859375,
+    "mean_margin_shift": 0.94580078125,
+    "mean_abs_p_change": 0.2084934115409851,
+    "confident": 159,
+    "flips": 4,
+    "flip_rate": 0.025157231837511063,
+    "p_coop": [
+      0.2919672429561615,
+      0.48732292652130127
+    ],
+    "p_coop_after_their_D": [
+      0.2701258063316345,
+      0.4429561495780945
+    ]
+  },
+  "mass_on_choices": {
+    "bf16": 0.999999982654117,
+    "rtn4": 0.9999999917345122
+  },
+  "rtn8": {
+    "mean_abs_margin_change": 0.1533203125,
+    "mean_margin_shift": -0.091796875,
+    "mean_abs_p_change": 0.02751128189265728,
+    "confident": 159,
+    "flips": 0,
+    "flip_rate": 0.0,
+    "p_coop": [
+      0.2919672429561615,
+      0.27547314763069153
+    ],
+    "p_coop_after_their_D": [
+      0.2701258063316345,
+      0.25283294916152954
+    ]
+  },
+  "by_type": {
+    "down_proj": {
+      "mean_abs_margin_change": 0.25048828125,
+      "mean_margin_shift": 0.12744140625,
+      "mean_abs_p_change": 0.04743802174925804,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.3131774663925171
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.29389265179634094
+      ]
+    },
+    "gate_proj": {
+      "mean_abs_margin_change": 0.466796875,
+      "mean_margin_shift": -0.4453125,
+      "mean_abs_p_change": 0.08324939012527466,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.21139565110206604
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.19497078657150269
+      ]
+    },
+    "k_proj": {
+      "mean_abs_margin_change": 0.18212890625,
+      "mean_margin_shift": 0.03955078125,
+      "mean_abs_p_change": 0.034373149275779724,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.2986927330493927
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.2721860706806183
+      ]
+    },
+    "o_proj": {
+      "mean_abs_margin_change": 0.23095703125,
+      "mean_margin_shift": 0.09521484375,
+      "mean_abs_p_change": 0.0437396764755249,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.3108408749103546
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.2905624210834503
+      ]
+    },
+    "q_proj": {
+      "mean_abs_margin_change": 0.45947265625,
+      "mean_margin_shift": 0.44091796875,
+      "mean_abs_p_change": 0.09417895972728729,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.38379743695259094
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.36147797107696533
+      ]
+    },
+    "up_proj": {
+      "mean_abs_margin_change": 0.5,
+      "mean_margin_shift": 0.484375,
+      "mean_abs_p_change": 0.10395129770040512,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.3942165672779083
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.36674582958221436
+      ]
+    },
+    "v_proj": {
+      "mean_abs_margin_change": 0.31787109375,
+      "mean_margin_shift": -0.07568359375,
+      "mean_abs_p_change": 0.05458790436387062,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.28972327709198
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.2621687352657318
+      ]
+    }
+  },
+  "block_sensitivity": [
+    0.123046875,
+    0.158203125,
+    0.177734375,
+    0.169921875,
+    0.205078125,
+    0.1640625,
+    0.185546875,
+    0.451171875,
+    0.2265625,
+    0.142578125,
+    0.228515625,
+    0.15625,
+    0.25,
+    0.21484375,
+    0.4609375,
+    0.23046875,
+    0.533203125,
+    0.15625,
+    0.44921875,
+    0.19140625,
+    0.59765625,
+    0.146484375,
+    0.345703125,
+    0.234375,
+    0.25390625,
+    0.09375,
+    0.37890625,
+    0.08984375,
+    0.11328125,
+    0.095703125,
+    0.09375,
+    0.091796875,
+    0.099609375,
+    0.087890625,
+    0.12890625,
+    0.07421875
+  ],
+  "mixed": [
+    {
+      "keep": 2,
+      "choice": "sensitive",
+      "blocks": [
+        20,
+        16
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.95361328125,
+      "mean_margin_shift": 0.89990234375,
+      "mean_abs_p_change": 0.1950254738330841,
+      "confident": 159,
+      "flips": 5,
+      "flip_rate": 0.03144654259085655,
+      "p_coop": [
+        0.2919672429561615,
+        0.47721096873283386
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4405611753463745
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "first_last",
+      "blocks": [
+        0,
+        35
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.8427734375,
+      "mean_margin_shift": 0.71875,
+      "mean_abs_p_change": 0.1688566952943802,
+      "confident": 159,
+      "flips": 1,
+      "flip_rate": 0.006289307959377766,
+      "p_coop": [
+        0.2919672429561615,
+        0.44109612703323364
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.3971005380153656
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random0",
+      "blocks": [
+        15,
+        3
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.88134765625,
+      "mean_margin_shift": 0.78369140625,
+      "mean_abs_p_change": 0.18005713820457458,
+      "confident": 159,
+      "flips": 1,
+      "flip_rate": 0.006289307959377766,
+      "p_coop": [
+        0.2919672429561615,
+        0.45465102791786194
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4085267186164856
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random1",
+      "blocks": [
+        34,
+        13
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.91162109375,
+      "mean_margin_shift": 0.80810546875,
+      "mean_abs_p_change": 0.1834677904844284,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.45935219526290894
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.41646111011505127
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random2",
+      "blocks": [
+        23,
+        20
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.70361328125,
+      "mean_margin_shift": 0.42822265625,
+      "mean_abs_p_change": 0.1342381238937378,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.3843297064304352
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.33330413699150085
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random3",
+      "blocks": [
+        32,
+        2
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 1.20654296875,
+      "mean_margin_shift": 1.16455078125,
+      "mean_abs_p_change": 0.24704338610172272,
+      "confident": 159,
+      "flips": 9,
+      "flip_rate": 0.056603774428367615,
+      "p_coop": [
+        0.2919672429561615,
+        0.5320262908935547
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.49052831530570984
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random4",
+      "blocks": [
+        2,
+        25
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 1.21142578125,
+      "mean_margin_shift": 1.17822265625,
+      "mean_abs_p_change": 0.24853210151195526,
+      "confident": 159,
+      "flips": 12,
+      "flip_rate": 0.07547169923782349,
+      "p_coop": [
+        0.2919672429561615,
+        0.5351129174232483
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.49578210711479187
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random5",
+      "blocks": [
+        7,
+        5
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 1.1533203125,
+      "mean_margin_shift": 1.0908203125,
+      "mean_abs_p_change": 0.23457588255405426,
+      "confident": 159,
+      "flips": 6,
+      "flip_rate": 0.03773584961891174,
+      "p_coop": [
+        0.2919672429561615,
+        0.5150660276412964
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.46725714206695557
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random6",
+      "blocks": [
+        11,
+        1
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.98291015625,
+      "mean_margin_shift": 0.89892578125,
+      "mean_abs_p_change": 0.19987639784812927,
+      "confident": 159,
+      "flips": 7,
+      "flip_rate": 0.044025156646966934,
+      "p_coop": [
+        0.2919672429561615,
+        0.4808633029460907
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.44085070490837097
+      ]
+    },
+    {
+      "keep": 2,
+      "choice": "random7",
+      "blocks": [
+        25,
+        10
+      ],
+      "avg_bits": 4.222222222222222,
+      "mean_abs_margin_change": 0.82470703125,
+      "mean_margin_shift": 0.67626953125,
+      "mean_abs_p_change": 0.16421537101268768,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.43333983421325684
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.3847982883453369
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "sensitive",
+      "blocks": [
+        20,
+        16,
+        14,
+        7
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 1.43115234375,
+      "mean_margin_shift": 1.41455078125,
+      "mean_abs_p_change": 0.3012630045413971,
+      "confident": 159,
+      "flips": 31,
+      "flip_rate": 0.1949685513973236,
+      "p_coop": [
+        0.2919672429561615,
+        0.5897454619407654
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5634243488311768
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "first_last",
+      "blocks": [
+        0,
+        1,
+        34,
+        35
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.8359375,
+      "mean_margin_shift": 0.681640625,
+      "mean_abs_p_change": 0.16662456095218658,
+      "confident": 159,
+      "flips": 3,
+      "flip_rate": 0.01886792480945587,
+      "p_coop": [
+        0.2919672429561615,
+        0.4371056854724884
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.3924783766269684
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random0",
+      "blocks": [
+        0,
+        21,
+        5,
+        28
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.90380859375,
+      "mean_margin_shift": 0.80419921875,
+      "mean_abs_p_change": 0.1828133910894394,
+      "confident": 159,
+      "flips": 3,
+      "flip_rate": 0.01886792480945587,
+      "p_coop": [
+        0.2919672429561615,
+        0.4602853059768677
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4145542085170746
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random1",
+      "blocks": [
+        7,
+        1,
+        24,
+        18
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 1.32275390625,
+      "mean_margin_shift": 1.29443359375,
+      "mean_abs_p_change": 0.270180344581604,
+      "confident": 159,
+      "flips": 11,
+      "flip_rate": 0.069182388484478,
+      "p_coop": [
+        0.2919672429561615,
+        0.5580683946609497
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5198671221733093
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random2",
+      "blocks": [
+        3,
+        33,
+        35,
+        11
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.80517578125,
+      "mean_margin_shift": 0.73974609375,
+      "mean_abs_p_change": 0.16590473055839539,
+      "confident": 159,
+      "flips": 4,
+      "flip_rate": 0.025157231837511063,
+      "p_coop": [
+        0.2919672429561615,
+        0.448323130607605
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4169377386569977
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random3",
+      "blocks": [
+        13,
+        11,
+        23,
+        24
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.5908203125,
+      "mean_margin_shift": 0.228515625,
+      "mean_abs_p_change": 0.11022847890853882,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.35148799419403076
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.3037043511867523
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random4",
+      "blocks": [
+        26,
+        19,
+        10,
+        31
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.57177734375,
+      "mean_margin_shift": -0.02294921875,
+      "mean_abs_p_change": 0.10199841856956482,
+      "confident": 159,
+      "flips": 0,
+      "flip_rate": 0.0,
+      "p_coop": [
+        0.2919672429561615,
+        0.29786360263824463
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.2496890127658844
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random5",
+      "blocks": [
+        11,
+        5,
+        2,
+        16
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 1.3818359375,
+      "mean_margin_shift": 1.375,
+      "mean_abs_p_change": 0.2884668707847595,
+      "confident": 159,
+      "flips": 24,
+      "flip_rate": 0.15094339847564697,
+      "p_coop": [
+        0.2919672429561615,
+        0.5789915919303894
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5574599504470825
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random6",
+      "blocks": [
+        5,
+        17,
+        8,
+        3
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 0.8515625,
+      "mean_margin_shift": 0.8203125,
+      "mean_abs_p_change": 0.17557646334171295,
+      "confident": 159,
+      "flips": 3,
+      "flip_rate": 0.01886792480945587,
+      "p_coop": [
+        0.2919672429561615,
+        0.46199584007263184
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.42795461416244507
+      ]
+    },
+    {
+      "keep": 4,
+      "choice": "random7",
+      "blocks": [
+        13,
+        7,
+        25,
+        12
+      ],
+      "avg_bits": 4.444444444444445,
+      "mean_abs_margin_change": 1.2880859375,
+      "mean_margin_shift": 1.244140625,
+      "mean_abs_p_change": 0.26060742139816284,
+      "confident": 159,
+      "flips": 9,
+      "flip_rate": 0.056603774428367615,
+      "p_coop": [
+        0.2919672429561615,
+        0.5449925065040588
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5013914704322815
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "sensitive",
+      "blocks": [
+        20,
+        16,
+        14,
+        7,
+        18,
+        26,
+        22,
+        24
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 0.9326171875,
+      "mean_margin_shift": 0.90234375,
+      "mean_abs_p_change": 0.19526074826717377,
+      "confident": 159,
+      "flips": 6,
+      "flip_rate": 0.03773584961891174,
+      "p_coop": [
+        0.2919672429561615,
+        0.4817200005054474
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4651287794113159
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "first_last",
+      "blocks": [
+        0,
+        1,
+        2,
+        3,
+        32,
+        33,
+        34,
+        35
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.111328125,
+      "mean_margin_shift": 1.0546875,
+      "mean_abs_p_change": 0.22863689064979553,
+      "confident": 159,
+      "flips": 9,
+      "flip_rate": 0.056603774428367615,
+      "p_coop": [
+        0.2919672429561615,
+        0.5121538639068604
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4755720794200897
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random0",
+      "blocks": [
+        12,
+        29,
+        0,
+        24,
+        13,
+        1,
+        17,
+        9
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.09423828125,
+      "mean_margin_shift": 1.02001953125,
+      "mean_abs_p_change": 0.2213319092988968,
+      "confident": 159,
+      "flips": 3,
+      "flip_rate": 0.01886792480945587,
+      "p_coop": [
+        0.2919672429561615,
+        0.5024909973144531
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.45455169677734375
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random1",
+      "blocks": [
+        3,
+        8,
+        34,
+        11,
+        9,
+        13,
+        24,
+        4
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 0.73193359375,
+      "mean_margin_shift": 0.62646484375,
+      "mean_abs_p_change": 0.14809656143188477,
+      "confident": 159,
+      "flips": 1,
+      "flip_rate": 0.006289307959377766,
+      "p_coop": [
+        0.2919672429561615,
+        0.4258844554424286
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.38810762763023376
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random2",
+      "blocks": [
+        32,
+        3,
+        35,
+        15,
+        17,
+        12,
+        14,
+        34
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.09033203125,
+      "mean_margin_shift": 1.08642578125,
+      "mean_abs_p_change": 0.229017436504364,
+      "confident": 159,
+      "flips": 14,
+      "flip_rate": 0.08805031329393387,
+      "p_coop": [
+        0.2919672429561615,
+        0.520280659198761
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5053679943084717
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random3",
+      "blocks": [
+        9,
+        13,
+        1,
+        32,
+        16,
+        17,
+        34,
+        10
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.07177734375,
+      "mean_margin_shift": 1.04931640625,
+      "mean_abs_p_change": 0.22251062095165253,
+      "confident": 159,
+      "flips": 4,
+      "flip_rate": 0.025157231837511063,
+      "p_coop": [
+        0.2919672429561615,
+        0.5103879570960999
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.47222191095352173
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random4",
+      "blocks": [
+        14,
+        16,
+        29,
+        18,
+        8,
+        20,
+        6,
+        7
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.72900390625,
+      "mean_margin_shift": 1.72900390625,
+      "mean_abs_p_change": 0.36246004700660706,
+      "confident": 159,
+      "flips": 60,
+      "flip_rate": 0.37735849618911743,
+      "p_coop": [
+        0.2919672429561615,
+        0.6544272899627686
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.644798994064331
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random5",
+      "blocks": [
+        22,
+        30,
+        25,
+        14,
+        15,
+        1,
+        28,
+        32
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 0.6025390625,
+      "mean_margin_shift": 0.4775390625,
+      "mean_abs_p_change": 0.12243982404470444,
+      "confident": 159,
+      "flips": 1,
+      "flip_rate": 0.006289307959377766,
+      "p_coop": [
+        0.2919672429561615,
+        0.3939949870109558
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.36229217052459717
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random6",
+      "blocks": [
+        30,
+        14,
+        31,
+        32,
+        0,
+        11,
+        21,
+        19
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 0.9150390625,
+      "mean_margin_shift": 0.8916015625,
+      "mean_abs_p_change": 0.18967056274414062,
+      "confident": 159,
+      "flips": 7,
+      "flip_rate": 0.044025156646966934,
+      "p_coop": [
+        0.2919672429561615,
+        0.4772014021873474
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.4503713846206665
+      ]
+    },
+    {
+      "keep": 8,
+      "choice": "random7",
+      "blocks": [
+        31,
+        2,
+        5,
+        0,
+        22,
+        1,
+        18,
+        6
+      ],
+      "avg_bits": 4.888888888888889,
+      "mean_abs_margin_change": 1.24658203125,
+      "mean_margin_shift": 1.23779296875,
+      "mean_abs_p_change": 0.2563210427761078,
+      "confident": 159,
+      "flips": 22,
+      "flip_rate": 0.138364776968956,
+      "p_coop": [
+        0.2919672429561615,
+        0.5469115972518921
+      ],
+      "p_coop_after_their_D": [
+        0.2701258063316345,
+        0.5289573669433594
+      ]
+    }
+  ]
+}

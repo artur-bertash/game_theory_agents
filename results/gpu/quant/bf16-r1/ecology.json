@@ -1,0 +1,452 @@
+{
+  "generations": 1000,
+  "survivors": [
+    [
+      "k92r",
+      0.16580314861442327
+    ],
+    [
+      "k42r",
+      0.16415110727992452
+    ],
+    [
+      "k60r",
+      0.15345038833173236
+    ],
+    [
+      "k84r",
+      0.15283103116246738
+    ],
+    [
+      "k41r",
+      0.12059816037835479
+    ],
+    [
+      "k49r",
+      0.08311101463300367
+    ],
+    [
+      "k32r",
+      0.06076087688050119
+    ],
+    [
+      "k35r",
+      0.0509360403402394
+    ],
+    [
+      "k44r",
+      0.01215685892082147
+    ],
+    [
+      "k75r",
+      0.01084442444220126
+    ],
+    [
+      "k68r",
+      0.009930020871948022
+    ],
+    [
+      "k51r",
+      0.004868830103026377
+    ],
+    [
+      "k70r",
+      0.004821217049797875
+    ],
+    [
+      "k46r",
+      0.0023514527125432414
+    ],
+    [
+      "k40r",
+      0.0019767957040100485
+    ]
+  ],
+  "extinction_generation": {
+    "k31r": 129,
+    "k32r": null,
+    "k33r": 10,
+    "k34r": 46,
+    "k35r": null,
+    "k36r": 5,
+    "k37r": 160,
+    "k38r": 117,
+    "k39r": 369,
+    "k40r": null,
+    "k41r": null,
+    "k42r": null,
+    "k43r": 129,
+    "k44r": null,
+    "k45r": 61,
+    "k46r": null,
+    "k47r": 351,
+    "k48r": 15,
+    "k49r": null,
+    "k50r": 31,
+    "k51r": null,
+    "k52r": 105,
+    "k53r": 97,
+    "k54r": 11,
+    "k55r": 115,
+    "k56r": 119,
+    "k57r": 114,
+    "k58r": 146,
+    "k59r": 114,
+    "k60r": null,
+    "k61r": 179,
+    "k62r": 44,
+    "k63r": 10,
+    "k64r": 140,
+    "k65r": 62,
+    "k66r": 142,
+    "k67r": 248,
+    "k68r": null,
+    "k69r": 92,
+    "k70r": null,
+    "k71r": 9,
+    "k72r": 205,
+    "k73r": 210,
+    "k74r": 7,
+    "k75r": null,
+    "k76r": 96,
+    "k77r": 12,
+    "k78r": 88,
+    "k79r": 140,
+    "k80r": 107,
+    "k81r": 101,
+    "k82r": 33,
+    "k83r": 677,
+    "k84r": null,
+    "k85r": 98,
+    "k86r": 98,
+    "k87r": 107,
+    "k88r": 447,
+    "k89r": 13,
+    "k90r": 126,
+    "k91r": 338,
+    "k92r": null,
+    "krandomc": 6,
+    "LLM": 6
+  },
+  "moran": {
+    "population": 100,
+    "neutral": 0.01,
+    "pairs": [
+      {
+        "original": "k31r",
+        "llm_invades": 2.1931422923456968e-17,
+        "invades_llm": 0.1041497467691045
+      },
+      {
+        "original": "k32r",
+        "llm_invades": 6.994349374050013e-14,
+        "invades_llm": 0.07060718459109855
+      },
+      {
+        "original": "k33r",
+        "llm_invades": 2.1136427937257154e-21,
+        "invades_llm": 0.06530831031304563
+      },
+      {
+        "original": "k34r",
+        "llm_invades": 6.09636629797845e-33,
+        "invades_llm": 0.22164028662747134
+      },
+      {
+        "original": "k35r",
+        "llm_invades": 5.90670195527459e-14,
+        "invades_llm": 0.07117008997984685
+      },
+      {
+        "original": "k36r",
+        "llm_invades": 1.0826538395745215e-07,
+        "invades_llm": 0.1147851376880298
+      },
+      {
+        "original": "k37r",
+        "llm_invades": 4.5530571442956154e-35,
+        "invades_llm": 0.2821552468197025
+      },
+      {
+        "original": "k38r",
+        "llm_invades": 3.244460739678916e-29,
+        "invades_llm": 0.18751264040564025
+      },
+      {
+        "original": "k39r",
+        "llm_invades": 9.871261855226406e-13,
+        "invades_llm": 0.047977417497059076
+      },
+      {
+        "original": "k40r",
+        "llm_invades": 1.0840687728611157e-22,
+        "invades_llm": 0.08488726511516988
+      },
+      {
+        "original": "k41r",
+        "llm_invades": 1.300589566164423e-26,
+        "invades_llm": 0.17447659738127594
+      },
+      {
+        "original": "k42r",
+        "llm_invades": 3.2663188636601486e-19,
+        "invades_llm": 0.11509813825696108
+      },
+      {
+        "original": "k43r",
+        "llm_invades": 1.9357344461097055e-28,
+        "invades_llm": 0.1928534031143665
+      },
+      {
+        "original": "k44r",
+        "llm_invades": 1.0283288085760418e-12,
+        "invades_llm": 0.02612525148576949
+      },
+      {
+        "original": "k45r",
+        "llm_invades": 0.0007052684653232796,
+        "invades_llm": 0.010184875951525998
+      },
+      {
+        "original": "k46r",
+        "llm_invades": 0.007348678825984401,
+        "invades_llm": 1.540754852170335e-05
+      },
+      {
+        "original": "k47r",
+        "llm_invades": 5.036976858496656e-20,
+        "invades_llm": 0.09618459090296509
+      },
+      {
+        "original": "k48r",
+        "llm_invades": 9.918397496190517e-12,
+        "invades_llm": 0.029160566310600624
+      },
+      {
+        "original": "k49r",
+        "llm_invades": 1.778952920986477e-20,
+        "invades_llm": 0.15037552742250446
+      },
+      {
+        "original": "k50r",
+        "llm_invades": 0.3341653521003972,
+        "invades_llm": 1.5522327648354403e-22
+      },
+      {
+        "original": "k51r",
+        "llm_invades": 0.01163692362459391,
+        "invades_llm": 9.144682475408417e-07
+      },
+      {
+        "original": "k52r",
+        "llm_invades": 0.003019134028406229,
+        "invades_llm": 0.0009211842797580858
+      },
+      {
+        "original": "k53r",
+        "llm_invades": 3.9245556531478544e-21,
+        "invades_llm": 0.09237186949170091
+      },
+      {
+        "original": "k54r",
+        "llm_invades": 4.907826960851146e-10,
+        "invades_llm": 0.08213651315120933
+      },
+      {
+        "original": "k55r",
+        "llm_invades": 8.345589203355683e-17,
+        "invades_llm": 0.06909028788065413
+      },
+      {
+        "original": "k56r",
+        "llm_invades": 1.3695803285966139e-24,
+        "invades_llm": 0.15320087173107508
+      },
+      {
+        "original": "k57r",
+        "llm_invades": 6.920818133947394e-10,
+        "invades_llm": 0.01861566831850665
+      },
+      {
+        "original": "k58r",
+        "llm_invades": 3.9424548656817963e-22,
+        "invades_llm": 0.10776708939914152
+      },
+      {
+        "original": "k59r",
+        "llm_invades": 3.5370778920669125e-18,
+        "invades_llm": 0.10525126554989749
+      },
+      {
+        "original": "k60r",
+        "llm_invades": 1.5043899765684971e-25,
+        "invades_llm": 0.09311244608337307
+      },
+      {
+        "original": "k61r",
+        "llm_invades": 0.020460307659744062,
+        "invades_llm": 1.2278484658186983e-05
+      },
+      {
+        "original": "k62r",
+        "llm_invades": 1.489614672537269e-07,
+        "invades_llm": 0.0013697031439822397
+      },
+      {
+        "original": "k63r",
+        "llm_invades": 0.22442312232715428,
+        "invades_llm": 1.0567024924501376e-11
+      },
+      {
+        "original": "k64r",
+        "llm_invades": 1.3534765845897327e-20,
+        "invades_llm": 0.08910635797985014
+      },
+      {
+        "original": "k65r",
+        "llm_invades": 5.719102137136285e-34,
+        "invades_llm": 0.2643314246002737
+      },
+      {
+        "original": "k66r",
+        "llm_invades": 5.057567814332145e-27,
+        "invades_llm": 0.1682647937311452
+      },
+      {
+        "original": "k67r",
+        "llm_invades": 3.168325048496322e-11,
+        "invades_llm": 0.08741753031484059
+      },
+      {
+        "original": "k68r",
+        "llm_invades": 0.00012956571589700565,
+        "invades_llm": 0.0010519501268039515
+      },
+      {
+        "original": "k69r",
+        "llm_invades": 1.8058639594394536e-21,
+        "invades_llm": 0.13131178955671638
+      },
+      {
+        "original": "k70r",
+        "llm_invades": 8.537719641234862e-24,
+        "invades_llm": 0.11889594604263852
+      },
+      {
+        "original": "k71r",
+        "llm_invades": 0.1466797061453863,
+        "invades_llm": 2.1606427105528532e-05
+      },
+      {
+        "original": "k72r",
+        "llm_invades": 1.3124156330178393e-10,
+        "invades_llm": 0.049340353612863534
+      },
+      {
+        "original": "k73r",
+        "llm_invades": 7.881289710281643e-21,
+        "invades_llm": 0.08319224047415526
+      },
+      {
+        "original": "k74r",
+        "llm_invades": 1.9743536590705886e-09,
+        "invades_llm": 0.16260548102337793
+      },
+      {
+        "original": "k75r",
+        "llm_invades": 1.6965182663811003e-12,
+        "invades_llm": 0.07802958051959669
+      },
+      {
+        "original": "k76r",
+        "llm_invades": 5.600132629446216e-13,
+        "invades_llm": 0.09797732698755618
+      },
+      {
+        "original": "k77r",
+        "llm_invades": 2.317514367475703e-12,
+        "invades_llm": 0.09112144712453911
+      },
+      {
+        "original": "k78r",
+        "llm_invades": 1.2058787902838613e-15,
+        "invades_llm": 0.13911005036831647
+      },
+      {
+        "original": "k79r",
+        "llm_invades": 1.184699007976488e-16,
+        "invades_llm": 0.1442057153907698
+      },
+      {
+        "original": "k80r",
+        "llm_invades": 1.1683256407231074e-26,
+        "invades_llm": 0.13596584162471217
+      },
+      {
+        "original": "k81r",
+        "llm_invades": 2.845911952652044e-21,
+        "invades_llm": 0.14393275996554403
+      },
+      {
+        "original": "k82r",
+        "llm_invades": 4.4923049658443435e-20,
+        "invades_llm": 0.1074577346372867
+      },
+      {
+        "original": "k83r",
+        "llm_invades": 2.9827059350936645e-05,
+        "invades_llm": 0.0007681195186079795
+      },
+      {
+        "original": "k84r",
+        "llm_invades": 1.4188969319511675e-14,
+        "invades_llm": 0.03563055268382462
+      },
+      {
+        "original": "k85r",
+        "llm_invades": 4.07463770789707e-15,
+        "invades_llm": 0.05551532121253956
+      },
+      {
+        "original": "k86r",
+        "llm_invades": 2.410617613311054e-27,
+        "invades_llm": 0.1334170871600747
+      },
+      {
+        "original": "k87r",
+        "llm_invades": 3.6016412895129604e-13,
+        "invades_llm": 0.024455898798068323
+      },
+      {
+        "original": "k88r",
+        "llm_invades": 1.3321698176299937e-07,
+        "invades_llm": 0.010081839943014896
+      },
+      {
+        "original": "k89r",
+        "llm_invades": 8.316498327763556e-07,
+        "invades_llm": 0.029717668398196374
+      },
+      {
+        "original": "k90r",
+        "llm_invades": 4.9388160610044126e-05,
+        "invades_llm": 0.0032948014375081126
+      },
+      {
+        "original": "k91r",
+        "llm_invades": 1.0187142126475928e-19,
+        "invades_llm": 0.11850379423671277
+      },
+      {
+        "original": "k92r",
+        "llm_invades": 8.71767229839859e-14,
+        "invades_llm": 0.049860939268039854
+      },
+      {
+        "original": "krandomc",
+        "llm_invades": 0.0455980653318386,
+        "invades_llm": 0.0010794324635277294
+      }
+    ]
+  }
+}

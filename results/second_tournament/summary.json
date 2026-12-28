@@ -1,0 +1,509 @@
+{
+  "seeds": 30,
+  "rows": [
+    {
+      "strategy": "k92r",
+      "original_rank": 1,
+      "mean_score": 2.87945828515365,
+      "paper_score": 2.878,
+      "mean_rank": 1.0,
+      "win_rate": 1.0
+    },
+    {
+      "strategy": "k42r",
+      "original_rank": 3,
+      "mean_score": 2.8623497669855285,
+      "paper_score": 2.861,
+      "mean_rank": 2.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k49r",
+      "original_rank": 4,
+      "mean_score": 2.8275433617155477,
+      "paper_score": 2.826,
+      "mean_rank": 4.3,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k75r",
+      "original_rank": 8,
+      "mean_score": 2.827003048460002,
+      "paper_score": 2.826,
+      "mean_rank": 4.666666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k44r",
+      "original_rank": 5,
+      "mean_score": 2.821276849223869,
+      "paper_score": 2.826,
+      "mean_rank": 5.666666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k32r",
+      "original_rank": 10,
+      "mean_score": 2.816812081712744,
+      "paper_score": 2.817,
+      "mean_rank": 6.766666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k84r",
+      "original_rank": 9,
+      "mean_score": 2.8119191282105187,
+      "paper_score": 2.812,
+      "mean_rank": 7.633333333333334,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k41r",
+      "original_rank": 7,
+      "mean_score": 2.809950593924104,
+      "paper_score": 2.811,
+      "mean_rank": 8.166666666666666,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k68r",
+      "original_rank": 12,
+      "mean_score": 2.8099008374505066,
+      "paper_score": 2.808,
+      "mean_rank": 8.366666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k60r",
+      "original_rank": 6,
+      "mean_score": 2.8071747433336838,
+      "paper_score": 2.81,
+      "mean_rank": 8.733333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k35r",
+      "original_rank": 11,
+      "mean_score": 2.8054178492589092,
+      "paper_score": 2.801,
+      "mean_rank": 9.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k61r",
+      "original_rank": 2,
+      "mean_score": 2.789490171344476,
+      "paper_score": 2.791,
+      "mean_rank": 11.8,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k72r",
+      "original_rank": 13,
+      "mean_score": 2.7769438312484676,
+      "paper_score": 2.776,
+      "mean_rank": 13.233333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k46r",
+      "original_rank": 14,
+      "mean_score": 2.773431444689723,
+      "paper_score": 2.772,
+      "mean_rank": 13.666666666666666,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k83r",
+      "original_rank": 15,
+      "mean_score": 2.7434205823609803,
+      "paper_score": 2.743,
+      "mean_rank": 15.466666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k47r",
+      "original_rank": 16,
+      "mean_score": 2.7335547846806127,
+      "paper_score": null,
+      "mean_rank": 16.333333333333332,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k64r",
+      "original_rank": 17,
+      "mean_score": 2.7262595045376496,
+      "paper_score": null,
+      "mean_rank": 17.166666666666668,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k66r",
+      "original_rank": 20,
+      "mean_score": 2.7183678475069204,
+      "paper_score": null,
+      "mean_rank": 19.333333333333332,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k78r",
+      "original_rank": 19,
+      "mean_score": 2.7167462069448827,
+      "paper_score": null,
+      "mean_rank": 19.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k51r",
+      "original_rank": 18,
+      "mean_score": 2.716580819229826,
+      "paper_score": null,
+      "mean_rank": 19.766666666666666,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k58r",
+      "original_rank": 21,
+      "mean_score": 2.713172851186096,
+      "paper_score": null,
+      "mean_rank": 20.666666666666668,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k88r",
+      "original_rank": 22,
+      "mean_score": 2.706928764147307,
+      "paper_score": null,
+      "mean_rank": 22.033333333333335,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k31r",
+      "original_rank": 23,
+      "mean_score": 2.7027429132064897,
+      "paper_score": null,
+      "mean_rank": 23.1,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k67r",
+      "original_rank": 27,
+      "mean_score": 2.6957139353165838,
+      "paper_score": null,
+      "mean_rank": 24.433333333333334,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k79r",
+      "original_rank": 26,
+      "mean_score": 2.698069308665335,
+      "paper_score": null,
+      "mean_rank": 24.566666666666666,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k39r",
+      "original_rank": 25,
+      "mean_score": 2.6928182487122885,
+      "paper_score": null,
+      "mean_rank": 25.333333333333332,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k90r",
+      "original_rank": 24,
+      "mean_score": 2.692055082518659,
+      "paper_score": null,
+      "mean_rank": 25.866666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k57r",
+      "original_rank": 31,
+      "mean_score": 2.672581379866149,
+      "paper_score": null,
+      "mean_rank": 28.866666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k91r",
+      "original_rank": 30,
+      "mean_score": 2.672654262588038,
+      "paper_score": null,
+      "mean_rank": 29.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k86r",
+      "original_rank": 28,
+      "mean_score": 2.661476575913662,
+      "paper_score": null,
+      "mean_rank": 31.266666666666666,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k40r",
+      "original_rank": 35,
+      "mean_score": 2.654202319632783,
+      "paper_score": null,
+      "mean_rank": 32.733333333333334,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k69r",
+      "original_rank": 29,
+      "mean_score": 2.6539521356739897,
+      "paper_score": null,
+      "mean_rank": 32.9,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k38r",
+      "original_rank": 34,
+      "mean_score": 2.647977854865272,
+      "paper_score": null,
+      "mean_rank": 33.86666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k80r",
+      "original_rank": 36,
+      "mean_score": 2.6464382073653594,
+      "paper_score": null,
+      "mean_rank": 34.333333333333336,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k76r",
+      "original_rank": 46,
+      "mean_score": 2.6447086443112933,
+      "paper_score": null,
+      "mean_rank": 34.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k70r",
+      "original_rank": 32,
+      "mean_score": 2.6433771330460076,
+      "paper_score": null,
+      "mean_rank": 35.4,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k85r",
+      "original_rank": 33,
+      "mean_score": 2.6353971757945263,
+      "paper_score": null,
+      "mean_rank": 37.9,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k43r",
+      "original_rank": 39,
+      "mean_score": 2.6351785276288586,
+      "paper_score": null,
+      "mean_rank": 38.06666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k87r",
+      "original_rank": 44,
+      "mean_score": 2.6336809278531135,
+      "paper_score": null,
+      "mean_rank": 38.36666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k56r",
+      "original_rank": 38,
+      "mean_score": 2.631857458215075,
+      "paper_score": null,
+      "mean_rank": 38.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k37r",
+      "original_rank": 37,
+      "mean_score": 2.6297613791653527,
+      "paper_score": null,
+      "mean_rank": 39.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k59r",
+      "original_rank": 40,
+      "mean_score": 2.6298664984757703,
+      "paper_score": null,
+      "mean_rank": 39.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k55r",
+      "original_rank": 42,
+      "mean_score": 2.6170601632853288,
+      "paper_score": null,
+      "mean_rank": 42.666666666666664,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k73r",
+      "original_rank": 41,
+      "mean_score": 2.6135617926346404,
+      "paper_score": null,
+      "mean_rank": 43.7,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k81r",
+      "original_rank": 43,
+      "mean_score": 2.6077241669294646,
+      "paper_score": null,
+      "mean_rank": 44.46666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k53r",
+      "original_rank": 45,
+      "mean_score": 2.5892988541995168,
+      "paper_score": null,
+      "mean_rank": 46.43333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k52r",
+      "original_rank": 48,
+      "mean_score": 2.574822173166544,
+      "paper_score": null,
+      "mean_rank": 47.46666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k65r",
+      "original_rank": 47,
+      "mean_score": 2.576778443533411,
+      "paper_score": null,
+      "mean_rank": 47.5,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k45r",
+      "original_rank": 50,
+      "mean_score": 2.562180174498055,
+      "paper_score": null,
+      "mean_rank": 48.63333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k82r",
+      "original_rank": 49,
+      "mean_score": 2.532454886295946,
+      "paper_score": null,
+      "mean_rank": 50.46666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k62r",
+      "original_rank": 51,
+      "mean_score": 2.5233305301517226,
+      "paper_score": null,
+      "mean_rank": 51.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k34r",
+      "original_rank": 52,
+      "mean_score": 2.5181218683205437,
+      "paper_score": null,
+      "mean_rank": 51.4,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k48r",
+      "original_rank": 53,
+      "mean_score": 2.2565731104803954,
+      "paper_score": null,
+      "mean_rank": 53.233333333333334,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k50r",
+      "original_rank": 54,
+      "mean_score": 2.237805459196188,
+      "paper_score": null,
+      "mean_rank": 53.86666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k77r",
+      "original_rank": 55,
+      "mean_score": 2.1671137741336417,
+      "paper_score": null,
+      "mean_rank": 55.43333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k89r",
+      "original_rank": 56,
+      "mean_score": 2.1658922877465923,
+      "paper_score": null,
+      "mean_rank": 55.46666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k54r",
+      "original_rank": 58,
+      "mean_score": 2.056417533900978,
+      "paper_score": null,
+      "mean_rank": 57.43333333333333,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k63r",
+      "original_rank": 57,
+      "mean_score": 2.0515624233505028,
+      "paper_score": null,
+      "mean_rank": 57.56666666666667,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k33r",
+      "original_rank": 59,
+      "mean_score": 2.016676127404604,
+      "paper_score": null,
+      "mean_rank": 59.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k71r",
+      "original_rank": 60,
+      "mean_score": 1.9838732961911771,
+      "paper_score": null,
+      "mean_rank": 60.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k74r",
+      "original_rank": 61,
+      "mean_score": 1.8407064017660049,
+      "paper_score": null,
+      "mean_rank": 61.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "krandomc",
+      "original_rank": 62,
+      "mean_score": 1.620573951434879,
+      "paper_score": null,
+      "mean_rank": 62.0,
+      "win_rate": 0.0
+    },
+    {
+      "strategy": "k36r",
+      "original_rank": 63,
+      "mean_score": 1.4642068748029016,
+      "paper_score": null,
+      "mean_rank": 63.0,
+      "win_rate": 0.0
+    }
+  ]
+}

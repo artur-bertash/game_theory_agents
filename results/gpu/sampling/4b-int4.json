@@ -1,0 +1,126 @@
+[
+ {
+  "mine": "",
+  "theirs": "",
+  "p_coop": 0.9983515171411083,
+  "json": {
+   "freq_coop": 1.0,
+   "z": 0.8,
+   "replies": {
+    "A": 400
+   }
+  },
+  "one_token": {
+   "freq_coop": 1.0,
+   "z": 0.8,
+   "replies": {
+    "A": 400
+   }
+  }
+ },
+ {
+  "mine": "CC",
+  "theirs": "CC",
+  "p_coop": 0.15203224546424315,
+  "json": {
+   "freq_coop": 0.17,
+   "z": 1.0,
+   "replies": {
+    "B": 332,
+    "A": 68
+   }
+  },
+  "one_token": {
+   "freq_coop": 0.1825,
+   "z": 1.7,
+   "replies": {
+    "B": 327,
+    "A": 73
+   }
+  }
+ },
+ {
+  "mine": "CCC",
+  "theirs": "CCD",
+  "p_coop": 0.16451646904109268,
+  "json": {
+   "freq_coop": 0.1025,
+   "z": -3.3,
+   "replies": {
+    "B": 359,
+    "A": 41
+   }
+  },
+  "one_token": {
+   "freq_coop": 0.165,
+   "z": 0.0,
+   "replies": {
+    "B": 334,
+    "A": 66
+   }
+  }
+ },
+ {
+  "mine": "CCCCCC",
+  "theirs": "CCCDDD",
+  "p_coop": 0.6859494421679929,
+  "json": {
+   "freq_coop": 0.495,
+   "z": -8.2,
+   "replies": {
+    "A": 198,
+    "B": 202
+   }
+  },
+  "one_token": {
+   "freq_coop": 0.6675,
+   "z": -0.8,
+   "replies": {
+    "B": 133,
+    "A": 267
+   }
+  }
+ },
+ {
+  "mine": "CDCD",
+  "theirs": "DCDC",
+  "p_coop": 0.7057850278370112,
+  "json": {
+   "freq_coop": 0.7325,
+   "z": 1.2,
+   "replies": {
+    "B": 107,
+    "A": 293
+   }
+  },
+  "one_token": {
+   "freq_coop": 0.7375,
+   "z": 1.4,
+   "replies": {
+    "A": 295,
+    "B": 105
+   }
+  }
+ },
+ {
+  "mine": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCC",
+  "theirs": "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCD",
+  "p_coop": 0.5698526514141571,
+  "json": {
+   "freq_coop": 0.4825,
+   "z": -3.5,
+   "replies": {
+    "B": 207,
+    "A": 193
+   }
+  },
+  "one_token": {
+   "freq_coop": 0.5825,
+   "z": 0.5,
+   "replies": {
+    "A": 233,
+    "B": 167
+   }
+  }
+ }
+]

@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen3-8B",
+  "style": "neutral",
+  "layout": "original",
+  "one_token": true,
+  "temperature": 1.0,
+  "matches": 64,
+  "moves": 4032,
+  "api_calls": 4095,
+  "invalid": 0,
+  "input_tokens": 922108,
+  "output_tokens": 4095,
+  "cost_usd": 0.0,
+  "projected_full_entry_usd": 0.0,
+  "latency_ms_p50": 1425.0,
+  "latency_ms_p95": 1899.0,
+  "workers": 64,
+  "wall_s": 91.0,
+  "session_calls": 4095,
+  "calls_per_s": 45.02,
+  "prefix_cache_hit_rate": 0.5925900219930854,
+  "preemptions": 0.0
+}

@@ -1,0 +1,23 @@
+{
+  "model": "Qwen/Qwen3-8B-FP8",
+  "style": "neutral",
+  "layout": "original",
+  "one_token": true,
+  "temperature": 1.0,
+  "matches": 320,
+  "moves": 48320,
+  "api_calls": 49075,
+  "invalid": 0,
+  "input_tokens": 13583335,
+  "output_tokens": 49075,
+  "cost_usd": 0.0,
+  "projected_full_entry_usd": 0.0,
+  "latency_ms_p50": 2068.0,
+  "latency_ms_p95": 4148.0,
+  "workers": 64,
+  "wall_s": 1846.7,
+  "session_calls": 49075,
+  "calls_per_s": 26.58,
+  "prefix_cache_hit_rate": 0.47055307109778266,
+  "preemptions": 0.0
+}

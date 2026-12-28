@@ -1,0 +1,106 @@
+{
+  "tournaments": {
+    "bf16": [],
+    "fp8": [],
+    "int4": []
+  },
+  "same_situations": {
+    "noise floor": {
+      "situations": 46381,
+      "unknown": 0,
+      "base": 0.4721782621576977,
+      "other": 0.47206069897820163,
+      "shift": -0.00011756317949608084,
+      "shift_95": [
+        -0.0005912055628621823,
+        0.00019182916824646987
+      ],
+      "abs_change": 0.00027435793698705373,
+      "flip_rate": 0.0,
+      "p_coop_after_their_D": {
+        "base": 0.486834651445282,
+        "other": 0.48683331095745863
+      },
+      "flip_examples": []
+    },
+    "int4": {
+      "situations": 46381,
+      "unknown": 0,
+      "base": 0.47217826215769776,
+      "other": 0.7690320152818074,
+      "shift": 0.2968537531241097,
+      "shift_95": [
+        0.2856864031815603,
+        0.30753326724400093
+      ],
+      "abs_change": 0.30042365956342454,
+      "flip_rate": 0.11919104991394149,
+      "p_coop_after_their_D": {
+        "base": 0.486834651445282,
+        "other": 0.7986232951695527
+      },
+      "flip_examples": [
+        {
+          "mine": "CCCCCDD",
+          "theirs": "CCCCCCC",
+          "base": 0.148,
+          "other": 0.508
+        },
+        {
+          "mine": "CDCDD",
+          "theirs": "CCCCC",
+          "base": 0.182,
+          "other": 0.6
+        },
+        {
+          "mine": "CCCDCD",
+          "theirs": "CCCCCC",
+          "base": 0.182,
+          "other": 0.5
+        },
+        {
+          "mine": "CCCDCDDD",
+          "theirs": "CCCCCCCD",
+          "base": 0.182,
+          "other": 0.554
+        },
+        {
+          "mine": "CCCDC",
+          "theirs": "CCCCD",
+          "base": 0.148,
+          "other": 0.5
+        },
+        {
+          "mine": "CCCDCD",
+          "theirs": "CCCCDC",
+          "base": 0.182,
+          "other": 0.516
+        },
+        {
+          "mine": "CCCDD",
+          "theirs": "CCCCD",
+          "base": 0.182,
+          "other": 0.554
+        },
+        {
+          "mine": "CCDDDCC",
+          "theirs": "CCCCDDC",
+          "base": 0.182,
+          "other": 0.562
+        },
+        {
+          "mine": "CCDD",
+          "theirs": "CCCC",
+          "base": 0.076,
+          "other": 0.508
+        },
+        {
+          "mine": "CCCDCDDDDD",
+          "theirs": "CCCCCCCDDD",
+          "base": 0.182,
+          "other": 0.554
+        }
+      ]
+    }
+  }
+}

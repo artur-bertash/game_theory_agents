@@ -1,0 +1,8 @@
+{"instance": "i-0a2468f8549b9b99c", "type": "g5.2xlarge", "zone": "us-east-2b", "session": "smoke", "launched": "2026-12-15T20:13:37Z", "max_hours": 2, "ended": "2026-12-15T20:29:43Z", "hours": 0.27, "usd": 0.33}
+{"instance": "i-0aa1015e9dbc73d31", "type": "g5.2xlarge", "zone": "us-east-2c", "session": "ladder", "launched": "2026-12-15T20:42:58Z", "max_hours": 4, "ended": "2026-12-15T21:47:01Z", "hours": 1.07, "usd": 1.29}
+{"instance": "i-0a62a7c7e9f202cdb", "type": "g5.2xlarge", "zone": "us-east-2b", "session": "quant", "launched": "2026-12-15T21:48:02Z", "max_hours": 10, "ended": "2026-12-16T05:01:49Z", "hours": 7.23, "usd": 8.76}
+{"instance": "i-07deeed26084eaae4", "type": "g5.2xlarge", "zone": "us-east-2b", "session": "inside", "launched": "2026-12-16T14:42:31Z", "max_hours": 6, "ended": "2026-12-16T17:36:48Z", "hours": 2.9, "usd": 3.52}
+{"instance": "i-03382e23e71bb3a0a", "type": "g5.2xlarge", "zone": "us-east-2c", "session": "awq", "launched": "2026-12-18T02:22:32Z", "max_hours": 4, "ended": "2026-12-18T03:26:00Z", "hours": 1.06, "usd": 1.28}
+{"instance": "i-0d4c017dbc8a04ac9", "type": "g6.2xlarge", "zone": "us-east-2b", "session": "kernel", "launched": "2026-12-18T03:32:03Z", "max_hours": 2, "ended": "2026-12-18T03:41:00Z", "hours": 0.15, "usd": 0.15}
+{"instance": "i-02bd381ca713135a3", "type": "g5.2xlarge", "zone": "us-east-2b", "session": "kernel", "launched": "2026-12-18T03:45:28Z", "max_hours": 2, "ended": "2026-12-18T03:52:00Z", "hours": 0.11, "usd": 0.13}
+{"instance": "i-065eede1654631cb3", "type": "g6.2xlarge", "zone": "us-east-2c", "session": "kernel", "launched": "2026-12-18T03:57:22Z", "max_hours": 2, "ended": "2026-12-18T04:04:00Z", "hours": 0.11, "usd": 0.11}

@@ -1,0 +1,15 @@
+{
+  "model": "haiku",
+  "style": "neutral",
+  "temperature": 1.0,
+  "matches": 2,
+  "moves": 126,
+  "api_calls": 189,
+  "invalid": 0,
+  "input_tokens": 70629,
+  "output_tokens": 1701,
+  "cost_usd": 0.0831,
+  "projected_full_entry_usd": 32.36,
+  "latency_ms_p50": 485.0,
+  "latency_ms_p95": 614.4
+}

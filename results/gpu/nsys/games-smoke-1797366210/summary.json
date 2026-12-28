@@ -1,0 +1,22 @@
+{
+  "model": "Qwen/Qwen3-0.6B",
+  "style": "neutral",
+  "layout": "original",
+  "temperature": 1.0,
+  "matches": 64,
+  "moves": 4032,
+  "api_calls": 4097,
+  "invalid": 2,
+  "input_tokens": 860074,
+  "output_tokens": 31870,
+  "cost_usd": 0.0,
+  "projected_full_entry_usd": 0.0,
+  "latency_ms_p50": 69.0,
+  "latency_ms_p95": 90.0,
+  "workers": 4,
+  "wall_s": 76.9,
+  "session_calls": 4097,
+  "calls_per_s": 53.3,
+  "prefix_cache_hit_rate": 0.8185342191485849,
+  "preemptions": 0.0
+}

@@ -1,0 +1,170 @@
+{
+  "seeds": 100,
+  "rows": [
+    {
+      "strategy": "First by Stein and Rapoport: 0.05: (D, D)",
+      "rank_1980": 6,
+      "mean_rank": 1.06,
+      "win_rate": 0.94,
+      "top3_rate": 1.0,
+      "mean_score": 515.45,
+      "score_2.5pct": 510.58678571428567,
+      "score_97.5pct": 520.5842857142857,
+      "cooperation_rate": 0.6239086666666667
+    },
+    {
+      "strategy": "First by Grofman",
+      "rank_1980": 4,
+      "mean_rank": 2.15,
+      "win_rate": 0.06,
+      "top3_rate": 0.98,
+      "mean_score": 507.04442857142857,
+      "score_2.5pct": 502.0632142857143,
+      "score_97.5pct": 514.3153571428571,
+      "cooperation_rate": 0.8587819999999999
+    },
+    {
+      "strategy": "Tit For Tat",
+      "rank_1980": 1,
+      "mean_rank": 3.13,
+      "win_rate": 0.0,
+      "top3_rate": 0.73,
+      "mean_score": 502.71085714285715,
+      "score_2.5pct": 498.1707142857142,
+      "score_97.5pct": 508.93928571428563,
+      "cooperation_rate": 0.7418686666666666
+    },
+    {
+      "strategy": "First by Shubik",
+      "rank_1980": 5,
+      "mean_rank": 3.66,
+      "win_rate": 0.0,
+      "top3_rate": 0.29,
+      "mean_score": 501.00128571428576,
+      "score_2.5pct": 497.03607142857135,
+      "score_97.5pct": 505.6375,
+      "cooperation_rate": 0.6393080000000001
+    },
+    {
+      "strategy": "First by Tideman and Chieruzzi: (D, D)",
+      "rank_1980": 2,
+      "mean_rank": 5.23,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 494.4612857142857,
+      "score_2.5pct": 491.3435714285714,
+      "score_97.5pct": 498.4396428571428,
+      "cooperation_rate": 0.6236173333333332
+    },
+    {
+      "strategy": "First by Nydegger",
+      "rank_1980": 3,
+      "mean_rank": 5.77,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 492.72014285714295,
+      "score_2.5pct": 490.6928571428572,
+      "score_97.5pct": 494.5571428571428,
+      "cooperation_rate": 0.996296
+    },
+    {
+      "strategy": "Grudger",
+      "rank_1980": 7,
+      "mean_rank": 7.22,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 481.2834285714286,
+      "score_2.5pct": 478.26571428571424,
+      "score_97.5pct": 484.2742857142858,
+      "cooperation_rate": 0.5706226666666667
+    },
+    {
+      "strategy": "First by Davis: 10",
+      "rank_1980": 8,
+      "mean_rank": 7.78,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 479.46828571428574,
+      "score_2.5pct": 476.49714285714293,
+      "score_97.5pct": 482.62464285714293,
+      "cooperation_rate": 0.5795913333333333
+    },
+    {
+      "strategy": "First by Graaskamp: 0.05",
+      "rank_1980": 9,
+      "mean_rank": 9.04,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 460.36400000000003,
+      "score_2.5pct": 450.43,
+      "score_97.5pct": 469.69392857142856,
+      "cooperation_rate": 0.5494813333333333
+    },
+    {
+      "strategy": "First by Downing",
+      "rank_1980": 10,
+      "mean_rank": 9.96,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 449.15700000000004,
+      "score_2.5pct": 440.68357142857144,
+      "score_97.5pct": 455.0135714285714,
+      "cooperation_rate": 0.32462333333333343
+    },
+    {
+      "strategy": "First by Feld: 1.0, 0.5, 200",
+      "rank_1980": 11,
+      "mean_rank": 11.0,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 392.76457142857146,
+      "score_2.5pct": 380.74892857142856,
+      "score_97.5pct": 402.4282142857143,
+      "cooperation_rate": 0.29375466666666666
+    },
+    {
+      "strategy": "First by Joss: 0.9",
+      "rank_1980": 12,
+      "mean_rank": 12.45,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 358.4188571428572,
+      "score_2.5pct": 352.39178571428573,
+      "score_97.5pct": 365.57214285714286,
+      "cooperation_rate": 0.28778466666666663
+    },
+    {
+      "strategy": "First by Tullock",
+      "rank_1980": 13,
+      "mean_rank": 12.55,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 357.59771428571435,
+      "score_2.5pct": 346.8682142857143,
+      "score_97.5pct": 368.3475,
+      "cooperation_rate": 0.30403199999999997
+    },
+    {
+      "strategy": "Random: 0.5",
+      "rank_1980": 15,
+      "mean_rank": 14.48,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 327.23400000000004,
+      "score_2.5pct": 319.1807142857143,
+      "score_97.5pct": 341.705,
+      "cooperation_rate": 0.5004273333333333
+    },
+    {
+      "strategy": "First by Anonymous",
+      "rank_1980": 14,
+      "mean_rank": 14.52,
+      "win_rate": 0.0,
+      "top3_rate": 0.0,
+      "mean_score": 326.51471428571426,
+      "score_2.5pct": 318.92357142857145,
+      "score_97.5pct": 340.7635714285714,
+      "cooperation_rate": 0.5001053333333333
+    }
+  ]
+}

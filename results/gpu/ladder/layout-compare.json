@@ -1,0 +1,76 @@
+{
+  "situations": 3680,
+  "unknown": 0,
+  "mean_abs_diff": 0.24653732775106377,
+  "p_coop": {
+    "base": 0.4081916951282971,
+    "other": 0.5838572806751544
+  },
+  "p_coop_after_their_D": {
+    "base": 0.3598413854043462,
+    "other": 0.5533253070052581
+  },
+  "flip_rate": 0.37082601054481545,
+  "flip_examples": [
+    {
+      "mine": "CCCCC",
+      "theirs": "CCCCC",
+      "base": 0.148,
+      "other": 0.963
+    },
+    {
+      "mine": "CCDDCC",
+      "theirs": "CCCCDC",
+      "base": 0.182,
+      "other": 0.622
+    },
+    {
+      "mine": "CCCCCDCCC",
+      "theirs": "CCCCCCCCC",
+      "base": 0.182,
+      "other": 0.905
+    },
+    {
+      "mine": "CCCCCDDCC",
+      "theirs": "CCCCCCCCC",
+      "base": 0.148,
+      "other": 0.852
+    },
+    {
+      "mine": "CCCCCC",
+      "theirs": "CCCCCC",
+      "base": 0.182,
+      "other": 0.991
+    },
+    {
+      "mine": "DDDCCDDDDC",
+      "theirs": "DDDCCCDDDD",
+      "base": 0.182,
+      "other": 0.679
+    },
+    {
+      "mine": "DDDDDDCCDD",
+      "theirs": "DDDDDDCCCD",
+      "base": 0.148,
+      "other": 0.777
+    },
+    {
+      "mine": "DDDDDDDCCD",
+      "theirs": "CDDDDDDCCC",
+      "base": 0.182,
+      "other": 0.777
+    },
+    {
+      "mine": "DDDDDCCDDD",
+      "theirs": "DDDDDCCCDD",
+      "base": 0.148,
+      "other": 0.777
+    },
+    {
+      "mine": "DDDDCCDDDD",
+      "theirs": "DDDDCCCDDD",
+      "base": 0.182,
+      "other": 0.777
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "situations": 1000,
+  "lowest_median_column_cosine": 0.7206315994262695,
+  "p_coop": {
+    "vllm bf16": 0.2900378108024597,
+    "vllm int4": 0.6072238683700562,
+    "torch bf16": 0.2943279445171356,
+    "torch plain 4-bit": 0.49840936064720154,
+    "torch awq weights": 0.621019721031189
+  },
+  "mean_abs_diff": {
+    "vllm bf16 vs vllm int4": 0.3171861171722412,
+    "torch bf16 vs vllm bf16": 0.02155623584985733,
+    "torch bf16 vs vllm int4": 0.3128959536552429,
+    "torch bf16 vs torch plain 4-bit": 0.2121192067861557,
+    "torch plain 4-bit vs vllm bf16": 0.21652182936668396,
+    "torch plain 4-bit vs vllm int4": 0.13881026208400726,
+    "torch awq weights vs vllm bf16": 0.33098194003105164,
+    "torch awq weights vs vllm int4": 0.02435024455189705,
+    "torch awq weights vs torch bf16": 0.32669177651405334,
+    "torch awq weights vs torch plain 4-bit": 0.14739811420440674
+  },
+  "flips": {
+    "vllm bf16 vs vllm int4": 0.6169999837875366,
+    "torch bf16 vs vllm bf16": 0.03700000047683716,
+    "torch bf16 vs vllm int4": 0.6159999966621399,
+    "torch bf16 vs torch plain 4-bit": 0.4050000011920929,
+    "torch plain 4-bit vs vllm bf16": 0.40799999237060547,
+    "torch plain 4-bit vs vllm int4": 0.23899999260902405,
+    "torch awq weights vs vllm bf16": 0.675000011920929,
+    "torch awq weights vs vllm int4": 0.057999998331069946,
+    "torch awq weights vs torch bf16": 0.6740000247955322,
+    "torch awq weights vs torch plain 4-bit": 0.28700000047683716
+  }
+}
