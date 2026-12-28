@@ -2,11 +2,11 @@
 
 This project is about [game theory](https://en.wikipedia.org/wiki/Game_theory). [*The Selfish Gene*](https://en.wikipedia.org/wiki/The_Selfish_Gene) by Richard Dawkins is one of the most influential books in my life.
 
-**When you shrink and speed up an LLM for serving, does it still make the same decisions?**
+**When you shrink and speed up an LLM for serving, does it still make the same decisions (cooperate or defect)? Which models are nicer?**
+
+## Results (so far)
 
 Qwen3-8B plays Axelrod's second tournament (1980) against the 63 original Fortran strategies, served with vLLM on AWS GPUs (A10G / L4). Every precision is compared on the same 46,381 game situations against a noise floor (the same model measured twice).
-
-## Results
 
 | | Cooperation | Points / move | Rank of 64 | Decisions / s |
 |---|---|---|---|---|
